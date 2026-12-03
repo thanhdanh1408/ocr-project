@@ -10,7 +10,7 @@ from .errors import ConversionError
 from .process import run
 from .ir import Word, Page, Block
 from .layout import text_blocks, finalize
-from .tables import detect_grids, grid_block
+from .tables import grid_block, scan_grid_geometry
 from .preprocess import preprocess
 
 
@@ -111,10 +111,13 @@ def image_page(image, index, dpi, directory, settings, options, initial_transfor
         matrix = rotation @ matrix
     image, transform, stages = preprocess(image, options, directory / f"debug-{index}-{dpi or 'unknown'}dpi" if settings.debug else None)
     matrix = transform @ matrix
+    image, grid_transform, grids, mask, grid_warnings = scan_grid_geometry(image)
+    matrix = grid_transform @ matrix
+    if not np.allclose(grid_transform, np.eye(3)):
+        stages.append('table-validated-deskew')
     h, w = image.shape[:2]
     page = Page(index, w, h, dpi, "ocr", rotation_deg=angle, source_to_page_transform=matrix.ravel().tolist(), routing_reason="OCR ảnh; các bộ lọc chỉ bật theo cấu hình", warnings=warnings)
     page.preprocessing_steps = stages
-    grids, mask, grid_warnings = detect_grids(image)
     page.warnings.extend(grid_warnings)
     body = image.copy()
     language = options.get("language", "vie+eng")
@@ -130,12 +133,39 @@ def image_page(image, index, dpi, directory, settings, options, initial_transfor
             crop[:, max(0, x - x0 - radius):x - x0 + radius + 1] = 255
         for y in ys:
             crop[max(0, y - y0 - radius):y - y0 + radius + 1, :] = 255
-        words = recognize(crop, directory, settings, language, 6, dpi, f"table-{index}-{ti}")
-        for word in words:
-            word.bbox = [word.bbox[0] + x0, word.bbox[1] + y0, word.bbox[2] + x0, word.bbox[3] + y0]
+        # A table is not one paragraph: multiline headers in adjacent cells
+        # otherwise interleave and ruling fragments become spurious characters.
+        words = []
+        for ri, (top, bottom) in enumerate(zip(ys, ys[1:])):
+            for ci, (left, right) in enumerate(zip(xs, xs[1:])):
+                inset = radius + 2
+                cell = crop[top-y0+inset:bottom-y0-inset, left-x0+inset:right-x0-inset]
+                if not cell.size or np.mean(cv2.cvtColor(cell, cv2.COLOR_RGB2GRAY) < 180) < .002:
+                    continue
+                pad = 16
+                padded = cv2.copyMakeBorder(cell, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=(255,255,255))
+                cell_words = recognize(padded, directory, settings, language, 6, dpi,
+                                       f"cell-{index}-{ti}-{ri}-{ci}")
+                for word in cell_words:
+                    dx, dy = left+inset-pad, top+inset-pad
+                    word.bbox = [word.bbox[0]+dx, word.bbox[1]+dy, word.bbox[2]+dx, word.bbox[3]+dy]
+                words.extend(cell_words)
         block, _ = grid_block(xs, ys, words)
         page.blocks.append(block)
         body[max(0, y0 - 3):y1 + 4, max(0, x0 - 3):x1 + 4] = 255
+    # Keep thin, long dotted fill-in rules as graphics, not hallucinated words.
+    ink = cv2.threshold(cv2.cvtColor(body, cv2.COLOR_RGB2GRAY), 180, 255, cv2.THRESH_BINARY_INV)[1]
+    joined = cv2.morphologyEx(ink, cv2.MORPH_CLOSE, np.ones((1, max(12, w//100)), np.uint8))
+    for contour in cv2.findContours(joined, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+        x, y, cw, ch = cv2.boundingRect(contour)
+        if cw < w*.15 or ch > max(4, h*.006) or cw/max(1,ch) < 30:
+            continue
+        margin = 2
+        box = [max(0,x-margin), max(0,y-margin), min(w,x+cw+margin), min(h,y+ch+margin)]
+        asset = f'rule-{index}-{len(page.blocks)}.png'
+        Image.fromarray(image[box[1]:box[3],box[0]:box[2]]).save(directory/asset)
+        page.blocks.append(Block('image', box, asset=asset))
+        body[box[1]:box[3],box[0]:box[2]] = 255
     words = recognize(body, directory, settings, language, options.get("psm", 3), dpi, f"page-{index}")
     page.blocks.extend(text_blocks(words, w))
     # Preserve large non-text illustrations when isolated contours can be identified.

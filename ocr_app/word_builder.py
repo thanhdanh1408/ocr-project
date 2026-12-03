@@ -8,6 +8,7 @@ from docx.shared import RGBColor
 import re
 import os
 from functools import lru_cache
+from statistics import median
 from PIL import ImageFont
 
 
@@ -119,8 +120,15 @@ def positioned_pages(output, document, assets):
         for block in sorted(page.blocks, key=lambda b: b.reading_order):
             if block.type in ('text','header','footer'):
                 for line in block.lines:
+                    if not line.words:
+                        continue
                     paragraph = output.add_paragraph()
-                    font_size = max((w.size_pt or (line.height_px*scale*.8)) for w in line.words)
+                    # OCR line boxes can cover two rows or tall noise. Never infer
+                    # every glyph's size from the union box of such a line.
+                    ocr_size = median((w.bbox[3]-w.bbox[1])*scale for w in line.words
+                                      if any(c.isalnum() for c in w.text))*1.2 if any(
+                                          any(c.isalnum() for c in w.text) for w in line.words) else line.height_px*scale
+                    font_size = max(w.size_pt or ocr_size for w in line.words)
                     first_word = line.words[0]
                     baseline = first_word.baseline_px*scale if first_word.baseline_px is not None else None
                     first_size = first_word.size_pt or (line.height_px*scale*.8)
@@ -138,13 +146,13 @@ def positioned_pages(output, document, assets):
                             else:
                                 spacer = paragraph.add_run(' ')
                                 previous = line.words[wi-1]
-                                family = pdf_font(previous.font)
+                                family = pdf_font(previous.font) if previous.font else 'Times New Roman'
                                 spacer.font.name = family
                                 spacer.font.size = Pt(previous.size_pt or font_size)
                                 spacer.bold = bool((previous.flags or 0)&16)
                                 spacer.italic = bool((previous.flags or 0)&2)
                                 metrics = font_measure(family,spacer.bold,spacer.italic)
-                                if metrics is not None and previous.font:
+                                if metrics is not None:
                                     adjustment = OxmlElement('w:spacing')
                                     adjustment.set(qn('w:val'), str(round((gap-metrics.getlength(' ')/1000*spacer.font.size.pt)*20)))
                                     spacer._element.get_or_add_rPr().insert_element_before(adjustment, *(
@@ -152,19 +160,20 @@ def positioned_pages(output, document, assets):
                                             'w kern position sz szCs highlight u effect bdr shd fitText '
                                             'vertAlign rtl cs em lang eastAsianLayout specVanish oMath rPrChange').split()))
                         run = paragraph.add_run(word.text)
-                        run.font.name = pdf_font(word.font)
+                        family = pdf_font(word.font) if word.font else 'Times New Roman'
+                        run.font.name = family
                         if word.font and word.font.lower().startswith('aptos') and run.font.name == 'Calibri':
                             warning = 'Font Aptos chưa có tại thư mục font hệ thống; dùng Calibri và điều chỉnh độ rộng theo PDF. Cần đối chiếu kiểu chữ với nguồn.'
                             if warning not in document.warnings:
                                 document.warnings.append(warning)
-                        run._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), pdf_font(word.font))
+                        run._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'), family)
                         run.font.size = Pt(word.size_pt or font_size)
                         run.bold = bool((word.flags or 0) & 16)
                         run.italic = bool((word.flags or 0) & 2)
                         # Native PDF justification is encoded as word coordinates.
                         # Match glyph width independently of the substitute font metrics.
-                        measure = font_measure(pdf_font(word.font), run.bold, run.italic)
-                        if measure is not None and word.font:
+                        measure = font_measure(family, run.bold, run.italic)
+                        if measure is not None:
                             actual = measure.getlength(word.text)/1000*run.font.size.pt
                             if actual:
                                 stretch = OxmlElement('w:w')

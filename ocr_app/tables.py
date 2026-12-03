@@ -5,6 +5,37 @@ from .ir import Block, Cell, Table, mean_conf
 from .layout import group_lines
 
 
+def scan_grid_geometry(image):
+    """Deskew only when long near-horizontal lines reveal additional valid grids.
+
+    Unlike unconditional deskew, a rotated candidate is accepted only after the
+    existing conservative segment validator confirms more complete tables.
+    """
+    grids, mask, warnings = detect_grids(image)
+    identity = np.eye(3)
+    gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
+    h, w = gray.shape
+    lines = cv2.HoughLinesP(cv2.Canny(gray, 50, 150), 1, np.pi / 1800,
+                            100, minLineLength=max(100, int(w * .4)), maxLineGap=30)
+    if lines is None:
+        return image, identity, grids, mask, warnings
+    angles = [float(np.degrees(np.arctan2(y1-y0, x1-x0)))
+              for x0, y0, x1, y1 in lines.reshape(-1, 4)]
+    angles = [a for a in angles if abs(a) <= 3]
+    if len(angles) < 4:
+        return image, identity, grids, mask, warnings
+    angle = float(np.median(angles))
+    if abs(angle) < .15:
+        return image, identity, grids, mask, warnings
+    rotation = cv2.getRotationMatrix2D((w/2, h/2), angle, 1)
+    candidate = cv2.warpAffine(image, rotation, (w, h), borderValue=(255, 255, 255))
+    new_grids, new_mask, new_warnings = detect_grids(candidate)
+    if len(new_grids) <= len(grids):
+        return image, identity, grids, mask, warnings
+    return candidate, np.vstack([rotation, [0, 0, 1]]), new_grids, new_mask, [
+        *new_warnings, f"Đã chỉnh nghiêng {angle:.2f}° sau khi xác nhận lưới bảng; cần đối chiếu bản scan."]
+
+
 def centers(indices, tolerance=4):
     groups = []
     for value in indices:
