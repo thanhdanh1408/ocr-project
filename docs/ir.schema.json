@@ -147,6 +147,37 @@
           ],
           "default": null,
           "title": "Raw Text"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "alignment": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Alignment"
+        },
+        "vertical_alignment": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vertical Alignment"
         }
       },
       "required": [
@@ -306,6 +337,14 @@
           ],
           "default": null,
           "title": "Decoration Asset"
+        },
+        "ocr_revisions": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Ocr Revisions",
+          "type": "array"
         }
       },
       "required": [
@@ -341,6 +380,18 @@
           },
           "title": "Column Widths",
           "type": "array"
+        },
+        "border_width_pt": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Border Width Pt"
         }
       },
       "required": [

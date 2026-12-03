@@ -91,8 +91,9 @@ def grid_block(xs, ys, words, source_kind="ocr"):
                 if x0 <= cx < x1 and y0 <= cy < y1:
                     selected.add(index)
                     inside.append(word)
-            text = "\n".join(line.text for line in group_lines(inside))
-            raw = "\n".join(" ".join(w.raw_text for w in line.words) for line in group_lines(inside))
-            cells.append(Cell(row, col, [x0, y0, x1, y1], text, confidence=mean_conf(inside), raw_text=raw))
+            lines = group_lines(inside)
+            text = "\n".join(line.text for line in lines)
+            raw = "\n".join(" ".join(w.raw_text for w in line.words) for line in lines)
+            cells.append(Cell(row, col, [x0, y0, x1, y1], text, confidence=mean_conf(inside), raw_text=raw, lines=lines))
     block = Block("table", [xs[0], ys[0], xs[-1], ys[-1]], table=Table(len(ys) - 1, len(xs) - 1, cells, list(np.diff(xs).astype(float))), source_kind=source_kind)
     return block, selected

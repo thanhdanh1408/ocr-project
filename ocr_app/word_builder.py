@@ -5,6 +5,8 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.enum.section import WD_SECTION_START
 from docx.shared import RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
 import re
 import os
 from functools import lru_cache
@@ -185,7 +187,7 @@ def positioned_pages(output, document, assets):
                         if word.color is not None:
                             run.font.color.rgb = RGBColor.from_string(f'{word.color:06X}')
             elif block.type == 'table':
-                table = add_table(output, block.table, int((block.bbox[2]-block.bbox[0])*scale*12700))
+                table = add_table(output, block.table, int((block.bbox[2]-block.bbox[0])*scale*12700), scale)
                 props = OxmlElement('w:tblpPr')
                 for key,value in {'horzAnchor':'page','vertAnchor':'page','tblpX':round(block.bbox[0]*scale*20),
                                   'tblpY':round(block.bbox[1]*scale*20),'leftFromText':0,'rightFromText':0,
@@ -211,10 +213,36 @@ def positioned_pages(output, document, assets):
             document.warnings.append(f'Trang {page.index+1}: {page.error or "kết quả một phần"}')
 
 
-def add_table(output, data, usable_width):
+def table_run(paragraph, word, scale):
+    run=paragraph.add_run(word.text)
+    run.font.name=pdf_font(word.font) if word.font else 'Times New Roman'
+    run.font.size=Pt(word.size_pt or 10)
+    run.bold=bool((word.flags or 0)&16);run.italic=bool((word.flags or 0)&2)
+    run._element.get_or_add_rPr().rFonts.set(qn('w:eastAsia'),run.font.name)
+    measure=font_measure(run.font.name,run.bold,run.italic)
+    if word.font and measure:
+        advance=measure.getlength(word.text)/1000*run.font.size.pt
+        if advance:
+            stretch=OxmlElement('w:w')
+            stretch.set(qn('w:val'),str(max(50,min(200,round((word.bbox[2]-word.bbox[0])*scale/advance*100)))))
+            run._element.get_or_add_rPr().insert_element_before(stretch,'w:sz','w:szCs')
+    return run
+
+
+def add_table(output, data, usable_width, scale=1):
     table = output.add_table(rows=data.n_rows, cols=data.n_cols)
     table.style = 'Table Grid'
     table.autofit = False
+    if data.border_width_pt:
+        margins=OxmlElement('w:tblCellMar')
+        for edge in ('top','left','bottom','right'):
+            value=OxmlElement('w:'+edge);value.set(qn('w:w'),'0');value.set(qn('w:type'),'dxa');margins.append(value)
+        table._tbl.tblPr.insert_element_before(margins,'w:tblLook')
+        borders=OxmlElement('w:tblBorders')
+        for edge in ('top','left','bottom','right','insideH','insideV'):
+            value=OxmlElement('w:'+edge);value.set(qn('w:val'),'single')
+            value.set(qn('w:sz'),str(round(data.border_width_pt*8)));value.set(qn('w:color'),'505050');borders.append(value)
+        table._tbl.tblPr.insert_element_before(borders,'w:shd','w:tblLayout','w:tblCellMar','w:tblLook')
     total = sum(data.column_widths) or data.n_cols
     for ci,column in enumerate(table.columns):
         column.width = Emu(int(usable_width*data.column_widths[ci]/total))
@@ -225,11 +253,26 @@ def add_table(output, data, usable_width):
         target = table.cell(cell.row,cell.col)
         if cell.rowspan>1 or cell.colspan>1:
             target = target.merge(table.cell(cell.row+cell.rowspan-1,cell.col+cell.colspan-1))
-        target.text = cell.text
+        target.text = ''
+        if cell.lines:
+            for li,line in enumerate(cell.lines):
+                paragraph=target.paragraphs[0] if li==0 else target.add_paragraph()
+                paragraph.alignment={'center':WD_ALIGN_PARAGRAPH.CENTER,'right':WD_ALIGN_PARAGRAPH.RIGHT}.get(cell.alignment,WD_ALIGN_PARAGRAPH.LEFT)
+                paragraph.paragraph_format.line_spacing=Pt(max((w.size_pt or 10) for w in line.words)*1.05)
+                for wi,word in enumerate(line.words):
+                    if wi:
+                        previous=line.words[wi-1]
+                        spacer=paragraph.add_run(' ');spacer.font.name=previous.font or 'Times New Roman';spacer.font.size=Pt(previous.size_pt or 10)
+                    table_run(paragraph,word,scale)
+        else:
+            target.text=cell.text
+        if cell.vertical_alignment:
+            target.vertical_alignment=WD_CELL_VERTICAL_ALIGNMENT.CENTER if cell.vertical_alignment=='center' else WD_CELL_VERTICAL_ALIGNMENT.TOP
         for paragraph in target.paragraphs:
-            paragraph.paragraph_format.space_after = Pt(0)
+            paragraph.paragraph_format.space_before = paragraph.paragraph_format.space_after = Pt(0)
             for run in paragraph.runs:
-                run.font.size = Pt(10)
+                if run.font.size is None:run.font.size = Pt(10)
+                if run.font.name is None:run.font.name='Times New Roman'
     return table
 
 

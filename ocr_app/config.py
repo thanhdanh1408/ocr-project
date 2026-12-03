@@ -49,6 +49,9 @@ def soffice():
 def tessdata():
     if os.getenv("TESSDATA_PREFIX"):
         return os.getenv("TESSDATA_PREFIX")
+    best = ROOT / 'tools/tessdata_best'
+    if all((best/(lang+'.traineddata')).is_file() for lang in ('vie','eng','osd')):
+        return str(best)
     if not tesseract():
         return None
     base = Path(tesseract()).parent

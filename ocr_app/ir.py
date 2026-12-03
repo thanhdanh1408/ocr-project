@@ -53,6 +53,9 @@ class Cell:
     colspan: int = 1
     confidence: float | None = None
     raw_text: str | None = None
+    lines: list[Line] = field(default_factory=list)
+    alignment: str | None = None
+    vertical_alignment: str | None = None
 
     def __post_init__(self):
         if self.raw_text is None:
@@ -66,6 +69,7 @@ class Table:
     n_cols: int
     cells: list[Cell]
     column_widths: list[float]
+    border_width_pt: float | None = None
 
 
 @dataclass
@@ -98,6 +102,7 @@ class Page:
     preprocessing_steps: list[str] = field(default_factory=list)
     failed_regions: list[dict] = field(default_factory=list)
     decoration_asset: str | None = None
+    ocr_revisions: list[dict] = field(default_factory=list)
 
 
 @dataclass

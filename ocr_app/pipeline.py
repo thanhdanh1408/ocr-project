@@ -75,6 +75,7 @@ def convert(source, directory, settings, options, task_id, original_name):
         else:
             excel_to_ir(source, document, directory, settings, options)
         mark_repeated_margins(document)
+        document.changes.extend({'page':p.index+1,**revision} for p in document.pages for revision in p.ocr_revisions)
         document.save(directory / (task_id + ".ir.json"))
         if all(p.status == "failed" for p in document.pages):
             raise ConversionError("NO_PAGES", "Không xử lý được trang nào. Kiểm tra Tesseract và dữ liệu ngôn ngữ.")

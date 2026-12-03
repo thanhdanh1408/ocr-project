@@ -3,6 +3,7 @@ FROM python:3.12-slim-bookworm
 ENV PYTHONUNBUFFERED=1 \
     PYTHONUTF8=1 \
     PYTHONDONTWRITEBYTECODE=1 \
+    OMP_THREAD_LIMIT=1 \
     PIP_NO_CACHE_DIR=1 \
     OCR_RUNTIME=/data/runtime \
     OCR_PUBLIC_ACCESS=true \
@@ -24,6 +25,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 COPY requirements.txt ./
 RUN python -m pip install -r requirements.txt && python -m pip check
+COPY configs/ocr-models.json ./configs/ocr-models.json
+COPY deploy/fetch_models.py ./deploy/fetch_models.py
+RUN python deploy/fetch_models.py
 COPY --chown=ocr:ocr ocr_app/ ./ocr_app/
 COPY --chown=ocr:ocr scripts/check_env.py ./scripts/check_env.py
 COPY --chown=ocr:ocr deploy/start.sh ./deploy/start.sh

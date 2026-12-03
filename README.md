@@ -38,7 +38,7 @@ Chỉ nhận `.docx`, `.xlsx`; không nhận `.doc`, `.xls`, PDF mã hóa và g�
 
 Yêu cầu Python 3.12 x64, Tesseract 5.x và LibreOffice x64. Chạy `setup.ps1` để tạo venv và cài các phiên bản Python được khóa trong `requirements.txt`.
 
-- Tesseract: [tài liệu cài đặt](https://tesseract-ocr.github.io/tessdoc/Installation.html). Cần `vie.traineddata`, `eng.traineddata`, `osd.traineddata`. Bộ dữ liệu mặc định hiện tại là bản đi kèm gói conda-forge Tesseract 5.5.5; hash được ghi trong báo cáo môi trường. Các bộ `tessdata_fast`, `tessdata`, `tessdata_best` được thử riêng, không đánh đồng kết quả.
+- Tesseract: [tài liệu cài đặt](https://tesseract-ocr.github.io/tessdoc/Installation.html). Cần `vie.traineddata`, `eng.traineddata`, `osd.traineddata`. Ưu tiên `tools/tessdata_best` nếu có đủ vie/eng/osd; `TESSDATA_PREFIX` tường minh vẫn được ưu tiên. Container dùng mô hình best có revision/SHA-256 khóa tại `configs/ocr-models.json`; hash thực tế được ghi theo tác vụ. Các báo cáo chất lượng cũ không được đánh đồng với cấu hình mới.
 - LibreOffice: [trang tải chính thức](https://www.libreoffice.org/download/download-libreoffice/). Trên Windows ưu tiên `soffice.com`. Máy này dùng bản 26.8.3.1 được giải nén riêng tại `tools/libreoffice`, không thay đổi bộ Microsoft Office hiện có.
 - Nếu không cài tại vị trí mặc định, đặt `TESSERACT_CMD`, `TESSDATA_PREFIX`, `SOFFICE_CMD` trước khi chạy. Ví dụ dưới đây chỉ minh họa đường dẫn, cần thay bằng đường dẫn cài thật:
 

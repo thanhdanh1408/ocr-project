@@ -9,7 +9,8 @@ from .config import tesseract, tessdata
 from .errors import ConversionError
 from .process import run
 from .ir import Word, Page, Block
-from .layout import text_blocks, finalize
+from .layout import text_blocks, finalize, group_lines
+from .scan_style import apply_scan_styles, style_scores
 from .tables import grid_block, scan_grid_geometry
 from .preprocess import preprocess
 
@@ -61,6 +62,7 @@ def recognize(image, directory, settings, language="vie+eng", psm=3, dpi=None, p
     # directories often do not include that config file.
     args += ["-c", "preserve_interword_spaces=1", "-c", "tessedit_create_tsv=1"]
     environment = dict(os.environ)
+    environment.setdefault('OMP_THREAD_LIMIT','1')
     if data:
         environment["TESSDATA_PREFIX"] = os.path.relpath(data, directory)
     try:
@@ -101,6 +103,27 @@ def orient(image, directory, settings):
     finally:
         if not settings.debug:
             path.unlink(missing_ok=True)
+
+
+def select_reread(originals, candidates, image):
+    """Keep token boundaries and require better pixel agreement for a revision."""
+    if len(originals)!=len(candidates):return originals
+    gray=cv2.cvtColor(image,cv2.COLOR_RGB2GRAY)
+    selected=[]
+    for old,new in zip(originals,candidates):
+        if old.text==new.text:
+            selected.append(old);continue
+        overlap=max(0,min(old.bbox[2],new.bbox[2])-max(old.bbox[0],new.bbox[0]))
+        if overlap<.5*min(old.bbox[2]-old.bbox[0],new.bbox[2]-new.bbox[0]) or (new.confidence or 0)<50:
+            selected.append(old);continue
+        alternate=Word(new.text,old.bbox)
+        old_scores=style_scores(gray,old,'Times New Roman')
+        new_scores=style_scores(gray,alternate,'Times New Roman')
+        if old_scores and new_scores and max(v[0] for v in new_scores)>max(v[0] for v in old_scores)+.003:
+            new.raw_text=old.raw_text
+            selected.append(new)
+        else:selected.append(old)
+    return selected
 
 
 def image_page(image, index, dpi, directory, settings, options, initial_transform=None):
@@ -146,6 +169,14 @@ def image_page(image, index, dpi, directory, settings, options, initial_transfor
                 padded = cv2.copyMakeBorder(cell, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=(255,255,255))
                 cell_words = recognize(padded, directory, settings, language, 6, dpi,
                                        f"cell-{index}-{ti}-{ri}-{ci}")
+                if 'vie' in language and language!='vie' and any(ord(c)>127 for word in cell_words for c in word.text):
+                    try:
+                        alternate=recognize(padded,directory,settings,'vie',6,dpi,f'cell-vie-{index}-{ti}-{ri}-{ci}')
+                        before=' '.join(word.text for word in cell_words)
+                        cell_words=select_reread(cell_words,alternate,padded)
+                        after=' '.join(word.text for word in cell_words)
+                        if before!=after:page.ocr_revisions.append({'bbox':[left,top,right,bottom],'before':before,'after':after,'method':'cell OCR with raster comparison'})
+                    except ConversionError:pass
                 for word in cell_words:
                     dx, dy = left+inset-pad, top+inset-pad
                     word.bbox = [word.bbox[0]+dx, word.bbox[1]+dy, word.bbox[2]+dx, word.bbox[3]+dy]
@@ -167,6 +198,36 @@ def image_page(image, index, dpi, directory, settings, options, initial_transfor
         page.blocks.append(Block('image', box, asset=asset))
         body[box[1]:box[3],box[0]:box[2]] = 255
     words = recognize(body, directory, settings, language, options.get("psm", 3), dpi, f"page-{index}")
+    # A local threshold and single-line pass suppress bleed-through without
+    # applying a destructive filter to the whole page. Keep every revision.
+    if 'vie' in language:
+        for li,line in enumerate(group_lines(words)):
+            if li>=16:break
+            letters=[c for c in line.text if c.isalpha()]
+            if len(letters)<4:continue
+            x0,y0,x1,y1=[int(v) for v in line.bbox]
+            left,top=max(0,x0-16),max(0,y0-16)
+            local=cv2.cvtColor(body[top:min(h,y1+17),left:min(w,x1+17)],cv2.COLOR_RGB2GRAY)
+            local=cv2.threshold(local,0,255,cv2.THRESH_BINARY+cv2.THRESH_OTSU)[1]
+            local=cv2.cvtColor(local,cv2.COLOR_GRAY2RGB)
+            heading=sum(c.isupper() for c in letters)/len(letters)>=.75
+            try:
+                reread=recognize(local,directory,settings,'vie' if heading else language,6,dpi,f'line-{index}-{li}')
+            except ConversionError:
+                page.warnings.append('Một lần đọc lại dòng OCR chưa hoàn tất; giữ kết quả nhận dạng ban đầu.')
+                continue
+            before_length=len(''.join(x.text for x in line.words))
+            after_length=sum(len(x.text) for x in reread)
+            if not reread or not before_length*.8<=after_length<=before_length*1.25:continue
+            for word in reread:
+                word.bbox=[word.bbox[0]+left,word.bbox[1]+top,word.bbox[2]+left,word.bbox[3]+top]
+            # This is a second OCR observation, never a dictionary substitution.
+            reread=select_reread(line.words,reread,image)
+            before=line.text;after=' '.join(x.text for x in reread)
+            if before==after:continue
+            originals={id(word) for word in line.words}
+            words=[word for word in words if id(word) not in originals]+reread
+            page.ocr_revisions.append({'bbox':line.bbox,'before':before,'after':after,'method':'local Otsu single-line OCR'})
     page.blocks.extend(text_blocks(words, w))
     # Preserve large non-text illustrations when isolated contours can be identified.
     gray = cv2.cvtColor(body, cv2.COLOR_RGB2GRAY)
@@ -189,4 +250,7 @@ def image_page(image, index, dpi, directory, settings, options, initial_transfor
             Image.fromarray(image).save(directory / asset)
             page.blocks.append(Block("image", [0, 0, w, h], asset=asset))
             page.status, page.error = "partial", "Không có nội dung chữ chỉnh sửa được trên trang có hình ảnh."
+    apply_scan_styles(image,page)
+    if page.ocr_revisions:
+        page.warnings.append('Đã nhận dạng lại một số dòng với ngưỡng ảnh cục bộ; kết quả gốc và thay đổi được giữ trong IR.')
     return finalize(page)
