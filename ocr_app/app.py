@@ -2,6 +2,10 @@ import asyncio
 import json
 import logging
 import uuid
+import os
+import base64
+import binascii
+import secrets
 from typing import Literal
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -19,6 +23,8 @@ from .validation import validate
 
 @asynccontextmanager
 async def lifespan(app):
+    if os.getenv('OCR_REQUIRE_AUTH', '').lower() in ('1', 'true') and not os.getenv('OCR_HTTP_PASSWORD'):
+        raise RuntimeError('Set OCR_HTTP_PASSWORD before starting the hosted service')
     manager = Jobs()
     app.state.jobs = manager
     async def clean():
@@ -52,9 +58,26 @@ class LocalLimits:
             return await self.app(scope, receive, send)
         headers = dict(scope.get("headers", []))
         origin = headers.get(b"origin", b"").decode()
-        host = headers.get(b"host", b"").decode().split(":")[0]
-        if host not in ("127.0.0.1", "localhost", "testserver") or (origin and urlparse(origin).netloc != headers.get(b"host", b"").decode()):
+        host = urlparse('http://' + headers.get(b'host', b'').decode()).hostname
+        allowed_hosts = {'127.0.0.1', 'localhost', 'testserver'}
+        allowed_hosts.update(h.strip().lower() for h in os.getenv('OCR_ALLOWED_HOSTS', '').split(',') if h.strip())
+        allowed_hosts.update(filter(None, [os.getenv('RENDER_EXTERNAL_HOSTNAME'), os.getenv('RAILWAY_PUBLIC_DOMAIN')]))
+        if host not in allowed_hosts or (origin and urlparse(origin).netloc != headers.get(b"host", b"").decode()):
             return await JSONResponse({"message": "Chỉ cho phép truy cập ứng dụng cục bộ cùng nguồn."}, 403)(scope, receive, send)
+        password = os.getenv('OCR_HTTP_PASSWORD')
+        if password and not (scope['path'] == '/health' and scope['method'] == 'GET'):
+            authorized = False
+            try:
+                scheme, token = headers.get(b'authorization', b'').split(b' ', 1)
+                supplied_user, supplied_password = base64.b64decode(token, validate=True).split(b':', 1)
+                authorized = (scheme.lower() == b'basic'
+                              and secrets.compare_digest(supplied_user, os.getenv('OCR_HTTP_USER', 'admin').encode())
+                              and secrets.compare_digest(supplied_password, password.encode()))
+            except (ValueError, binascii.Error):
+                pass
+            if not authorized:
+                return await JSONResponse({'message': 'Đăng nhập để sử dụng ứng dụng.'}, 401,
+                    headers={'WWW-Authenticate': 'Basic realm="OCR", charset="UTF-8"'})(scope, receive, send)
         limit = Settings.load().max_bytes + 1024 * 1024
         count = 0
         async def bounded_receive():
@@ -74,6 +97,11 @@ class LocalLimits:
 
 
 app.add_middleware(LocalLimits)
+
+
+@app.get('/health', include_in_schema=False)
+def health():
+    return {'status': 'ok'}
 
 
 class Options(BaseModel):
@@ -99,7 +127,7 @@ class Options(BaseModel):
 def configuration(request: Request):
     settings = request.app.state.jobs.settings
     from dataclasses import asdict
-    return asdict(settings)
+    return {**asdict(settings), 'hosted': bool(os.getenv('OCR_HTTP_PASSWORD') or os.getenv('RENDER_EXTERNAL_HOSTNAME'))}
 
 
 @app.post("/api/jobs")

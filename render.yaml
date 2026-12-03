@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: ocr-project
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    numInstances: 1
+    autoDeployTrigger: "off"
+    envVars:
+      - key: OCR_HTTP_USER
+        value: admin
+      - key: OCR_HTTP_PASSWORD
+        sync: false
+      - key: OCR_REQUIRE_AUTH
+        value: "true"
+      - key: OCR_RUNTIME
+        value: /data/runtime
+      - key: OCR_RETENTION_HOURS
+        value: "24"

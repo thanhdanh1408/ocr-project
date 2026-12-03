@@ -1,0 +1,11 @@
+**
+!requirements.txt
+!ocr_app/
+!ocr_app/**
+!scripts/
+!scripts/check_env.py
+!deploy/
+!deploy/start.sh
+**/__pycache__/
+**/*.pyc
+**/.env*

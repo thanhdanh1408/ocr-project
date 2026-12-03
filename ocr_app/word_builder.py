@@ -26,13 +26,27 @@ def font_measure(family, bold, italic):
             return ImageFont.truetype(str(path),1000)
         except OSError:
             pass
+    if os.name != 'nt':
+        linux_fonts = {
+            'Times New Roman': ('liberation2', 'LiberationSerif'),
+            'Arial': ('liberation2', 'LiberationSans'),
+            'Calibri': ('crosextra', 'Carlito'),
+            'Cambria': ('crosextra', 'Caladea'),
+        }
+        folder, face = linux_fonts[family]
+        style = ('Regular', 'Bold', 'Italic', 'BoldItalic')[int(bold)+2*int(italic)]
+        for directory in (folder, 'carlito', 'caladea'):
+            try:
+                return ImageFont.truetype(f'/usr/share/fonts/truetype/{directory}/{face}-{style}.ttf', 1000)
+            except OSError:
+                pass
     return None
 
 
 def pdf_font(name):
     name = re.sub(r'^[A-Z]{4,8}\+', '', name or 'Arial')
     key = re.sub('[^a-z]', '', name.lower())
-    if key.startswith('aptos') and os.name == 'nt' and not (Path(os.getenv('WINDIR','C:/Windows'))/'Fonts/aptos.ttf').is_file():
+    if key.startswith('aptos') and (os.name != 'nt' or not (Path(os.getenv('WINDIR','C:/Windows'))/'Fonts/aptos.ttf').is_file()):
         return 'Calibri'
     for prefix, family in [('timesnewroman', 'Times New Roman'), ('arial', 'Arial'),
                            ('calibri', 'Calibri'), ('cambria', 'Cambria'),

@@ -66,5 +66,5 @@ async function loadJobs(){
   }catch(error){note(error.message);}
 }
 $('refresh').onclick=loadJobs;
-api('/api/config').then(c=>{$('limits').textContent=`Tối đa ${Math.round(c.max_bytes/1048576)} MB · ${c.max_pages} trang PDF · ${c.max_cells.toLocaleString('vi-VN')} ô Excel`;$('retention').textContent=c.retention_hours+' giờ';}).catch(e=>note(e.message));
+api('/api/config').then(c=>{$('limits').textContent=`Tối đa ${Math.round(c.max_bytes/1048576)} MB · ${c.max_pages} trang PDF · ${c.max_cells.toLocaleString('vi-VN')} ô Excel`;$('retention').textContent=c.retention_hours+' giờ';if(c.hosted){document.querySelector('.local').textContent='● Xử lý trên máy chủ';document.querySelector('.privacy strong').textContent='Tài liệu được tải lên máy chủ để chuyển đổi.';document.querySelector('.intro > p:last-child').textContent='Nhận dạng tiếng Việt từ ảnh và bản scan, chuyển Word, Excel và PDF trên máy chủ.';}}).catch(e=>note(e.message));
 loadJobs();setInterval(loadJobs,2500);
