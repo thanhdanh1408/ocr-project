@@ -6,6 +6,9 @@
 !scripts/check_env.py
 !deploy/
 !deploy/start.sh
+!deploy/fetch_models.py
+!configs/
+!configs/ocr-models.json
 **/__pycache__/
 **/*.pyc
 **/.env*
