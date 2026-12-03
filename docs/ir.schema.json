@@ -1,0 +1,531 @@
+{
+  "$defs": {
+    "Block": {
+      "properties": {
+        "type": {
+          "enum": [
+            "text",
+            "table",
+            "image",
+            "header",
+            "footer"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "bbox": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Bbox",
+          "type": "array"
+        },
+        "reading_order": {
+          "default": 0,
+          "title": "Reading Order",
+          "type": "integer"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "table": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Table"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "asset": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asset"
+        },
+        "source_kind": {
+          "default": "ocr",
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "heading_level": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Heading Level"
+        }
+      },
+      "required": [
+        "type",
+        "bbox"
+      ],
+      "title": "Block",
+      "type": "object"
+    },
+    "Cell": {
+      "properties": {
+        "row": {
+          "title": "Row",
+          "type": "integer"
+        },
+        "col": {
+          "title": "Col",
+          "type": "integer"
+        },
+        "bbox": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Bbox",
+          "type": "array"
+        },
+        "text": {
+          "default": "",
+          "title": "Text",
+          "type": "string"
+        },
+        "rowspan": {
+          "default": 1,
+          "title": "Rowspan",
+          "type": "integer"
+        },
+        "colspan": {
+          "default": 1,
+          "title": "Colspan",
+          "type": "integer"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "raw_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Text"
+        }
+      },
+      "required": [
+        "row",
+        "col",
+        "bbox"
+      ],
+      "title": "Cell",
+      "type": "object"
+    },
+    "Line": {
+      "properties": {
+        "bbox": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Bbox",
+          "type": "array"
+        },
+        "words": {
+          "items": {
+            "$ref": "#/$defs/Word"
+          },
+          "title": "Words",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "is_bold_guess": {
+          "default": false,
+          "title": "Is Bold Guess",
+          "type": "boolean"
+        },
+        "indent_px": {
+          "default": 0,
+          "title": "Indent Px",
+          "type": "number"
+        }
+      },
+      "required": [
+        "bbox",
+        "words"
+      ],
+      "title": "Line",
+      "type": "object"
+    },
+    "Page": {
+      "properties": {
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "width_px": {
+          "title": "Width Px",
+          "type": "number"
+        },
+        "height_px": {
+          "title": "Height Px",
+          "type": "number"
+        },
+        "dpi": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dpi"
+        },
+        "source_kind": {
+          "title": "Source Kind",
+          "type": "string"
+        },
+        "blocks": {
+          "items": {
+            "$ref": "#/$defs/Block"
+          },
+          "title": "Blocks",
+          "type": "array"
+        },
+        "rotation_deg": {
+          "default": 0,
+          "title": "Rotation Deg",
+          "type": "number"
+        },
+        "source_to_page_transform": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Source To Page Transform",
+          "type": "array"
+        },
+        "routing_reason": {
+          "default": "",
+          "title": "Routing Reason",
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        },
+        "status": {
+          "default": "ok",
+          "title": "Status",
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "preprocessing_steps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Preprocessing Steps",
+          "type": "array"
+        },
+        "failed_regions": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Failed Regions",
+          "type": "array"
+        },
+        "decoration_asset": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decoration Asset"
+        }
+      },
+      "required": [
+        "index",
+        "width_px",
+        "height_px",
+        "dpi",
+        "source_kind"
+      ],
+      "title": "Page",
+      "type": "object"
+    },
+    "Table": {
+      "properties": {
+        "n_rows": {
+          "title": "N Rows",
+          "type": "integer"
+        },
+        "n_cols": {
+          "title": "N Cols",
+          "type": "integer"
+        },
+        "cells": {
+          "items": {
+            "$ref": "#/$defs/Cell"
+          },
+          "title": "Cells",
+          "type": "array"
+        },
+        "column_widths": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Column Widths",
+          "type": "array"
+        }
+      },
+      "required": [
+        "n_rows",
+        "n_cols",
+        "cells",
+        "column_widths"
+      ],
+      "title": "Table",
+      "type": "object"
+    },
+    "Word": {
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "bbox": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Bbox",
+          "type": "array"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "raw_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Text"
+        },
+        "font": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Font"
+        },
+        "size_pt": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Size Pt"
+        },
+        "flags": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Flags"
+        },
+        "baseline_px": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Baseline Px"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Color"
+        }
+      },
+      "required": [
+        "text",
+        "bbox"
+      ],
+      "title": "Word",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "source": {
+      "title": "Source",
+      "type": "string"
+    },
+    "task_id": {
+      "title": "Task Id",
+      "type": "string"
+    },
+    "processing_config": {
+      "additionalProperties": true,
+      "title": "Processing Config",
+      "type": "object"
+    },
+    "tool_versions": {
+      "additionalProperties": true,
+      "title": "Tool Versions",
+      "type": "object"
+    },
+    "pages": {
+      "items": {
+        "$ref": "#/$defs/Page"
+      },
+      "title": "Pages",
+      "type": "array"
+    },
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "coordinate_system": {
+      "default": "normalized_page_pixels_top_left",
+      "title": "Coordinate System",
+      "type": "string"
+    },
+    "normalization": {
+      "default": "NFC; raw_text preserved; automatic correction disabled",
+      "title": "Normalization",
+      "type": "string"
+    },
+    "confidence_definition": {
+      "default": "Tesseract raw 0..100; arithmetic mean for lines/blocks; null for text_layer; not calibrated accuracy",
+      "title": "Confidence Definition",
+      "type": "string"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "changes": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Changes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "source",
+    "task_id",
+    "processing_config",
+    "tool_versions"
+  ],
+  "title": "Document",
+  "type": "object"
+}

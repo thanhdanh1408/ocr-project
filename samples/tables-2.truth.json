@@ -1,0 +1,574 @@
+[
+  {
+    "index": 0,
+    "text": "HỒ SƠ KIỂM THỬ 2 — TRANG 1 Nhân viên kiểm tra nội dung trước khi lưu hồ sơ vào hệ thống. Mặt hàng Số lượng Đơn giá Sách 1 40 60 Sách 2 60 90 Sách 3 80 120 Sách 4 100 150 Sách 5 120 180",
+    "blocks": [
+      "HỒ SƠ KIỂM THỬ 2 — TRANG 1 Nhân viên kiểm tra nội dung trước khi lưu hồ sơ vào hệ thống.",
+      "Mặt hàng Số lượng Đơn giá Sách 1 40 60 Sách 2 60 90 Sách 3 80 120 Sách 4 100 150 Sách 5 120 180"
+    ],
+    "tables": [
+      {
+        "n_rows": 6,
+        "n_cols": 3,
+        "cells": [
+          {
+            "row": 0,
+            "col": 0,
+            "text": "Mặt hàng",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 0,
+            "col": 1,
+            "text": "Số lượng",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 0,
+            "col": 2,
+            "text": "Đơn giá",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 0,
+            "text": "Sách 1",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 1,
+            "text": "40",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 2,
+            "text": "60",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 0,
+            "text": "Sách 2",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 1,
+            "text": "60",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 2,
+            "text": "90",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 3,
+            "col": 0,
+            "text": "Sách 3",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 3,
+            "col": 1,
+            "text": "80",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 3,
+            "col": 2,
+            "text": "120",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 4,
+            "col": 0,
+            "text": "Sách 4",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 4,
+            "col": 1,
+            "text": "100",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 4,
+            "col": 2,
+            "text": "150",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 5,
+            "col": 0,
+            "text": "Sách 5",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 5,
+            "col": 1,
+            "text": "120",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 5,
+            "col": 2,
+            "text": "180",
+            "rowspan": 1,
+            "colspan": 1
+          }
+        ]
+      }
+    ],
+    "expected_source": "ocr"
+  },
+  {
+    "index": 1,
+    "text": "HỒ SƠ KIỂM THỬ 2 — TRANG 2 Tiếng Việt có nhiều dấu thanh cần được nhận dạng chính xác. Mặt hàng Số lượng Đơn giá Sách 2 41 61 Sách 3 61 91 Sách 4 81 121 Sách 5 101 151 Sách 6 121 181",
+    "blocks": [
+      "HỒ SƠ KIỂM THỬ 2 — TRANG 2 Tiếng Việt có nhiều dấu thanh cần được nhận dạng chính xác.",
+      "Mặt hàng Số lượng Đơn giá Sách 2 41 61 Sách 3 61 91 Sách 4 81 121 Sách 5 101 151 Sách 6 121 181"
+    ],
+    "tables": [
+      {
+        "n_rows": 6,
+        "n_cols": 3,
+        "cells": [
+          {
+            "row": 0,
+            "col": 0,
+            "text": "Mặt hàng",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 0,
+            "col": 1,
+            "text": "Số lượng",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 0,
+            "col": 2,
+            "text": "Đơn giá",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 0,
+            "text": "Sách 2",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 1,
+            "text": "41",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 2,
+            "text": "61",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 0,
+            "text": "Sách 3",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 1,
+            "text": "61",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 2,
+            "text": "91",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 3,
+            "col": 0,
+            "text": "Sách 4",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 3,
+            "col": 1,
+            "text": "81",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 3,
+            "col": 2,
+            "text": "121",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 4,
+            "col": 0,
+            "text": "Sách 5",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 4,
+            "col": 1,
+            "text": "101",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 4,
+            "col": 2,
+            "text": "151",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 5,
+            "col": 0,
+            "text": "Sách 6",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 5,
+            "col": 1,
+            "text": "121",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 5,
+            "col": 2,
+            "text": "181",
+            "rowspan": 1,
+            "colspan": 1
+          }
+        ]
+      }
+    ],
+    "expected_source": "ocr"
+  },
+  {
+    "index": 2,
+    "text": "HỒ SƠ KIỂM THỬ 2 — TRANG 3 Bản scan rõ nét giúp giảm thời gian sửa lỗi sau chuyển đổi. Mặt hàng Số lượng Đơn giá Sách 3 42 62 Sách 4 62 92 Sách 5 82 122 Sách 6 102 152 Sách 7 122 182",
+    "blocks": [
+      "HỒ SƠ KIỂM THỬ 2 — TRANG 3 Bản scan rõ nét giúp giảm thời gian sửa lỗi sau chuyển đổi.",
+      "Mặt hàng Số lượng Đơn giá Sách 3 42 62 Sách 4 62 92 Sách 5 82 122 Sách 6 102 152 Sách 7 122 182"
+    ],
+    "tables": [
+      {
+        "n_rows": 6,
+        "n_cols": 3,
+        "cells": [
+          {
+            "row": 0,
+            "col": 0,
+            "text": "Mặt hàng",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 0,
+            "col": 1,
+            "text": "Số lượng",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 0,
+            "col": 2,
+            "text": "Đơn giá",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 0,
+            "text": "Sách 3",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 1,
+            "text": "42",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 2,
+            "text": "62",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 0,
+            "text": "Sách 4",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 1,
+            "text": "62",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 2,
+            "text": "92",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 3,
+            "col": 0,
+            "text": "Sách 5",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 3,
+            "col": 1,
+            "text": "82",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 3,
+            "col": 2,
+            "text": "122",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 4,
+            "col": 0,
+            "text": "Sách 6",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 4,
+            "col": 1,
+            "text": "102",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 4,
+            "col": 2,
+            "text": "152",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 5,
+            "col": 0,
+            "text": "Sách 7",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 5,
+            "col": 1,
+            "text": "122",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 5,
+            "col": 2,
+            "text": "182",
+            "rowspan": 1,
+            "colspan": 1
+          }
+        ]
+      }
+    ],
+    "expected_source": "ocr"
+  },
+  {
+    "index": 3,
+    "text": "HỒ SƠ KIỂM THỬ 2 — TRANG 4 Mỗi trang được xử lý riêng và giữ đúng thứ tự nội dung. Mặt hàng Số lượng Đơn giá Sách 4 43 63 Sách 5 63 93 Sách 6 83 123 Sách 7 103 153 Sách 8 123 183",
+    "blocks": [
+      "HỒ SƠ KIỂM THỬ 2 — TRANG 4 Mỗi trang được xử lý riêng và giữ đúng thứ tự nội dung.",
+      "Mặt hàng Số lượng Đơn giá Sách 4 43 63 Sách 5 63 93 Sách 6 83 123 Sách 7 103 153 Sách 8 123 183"
+    ],
+    "tables": [
+      {
+        "n_rows": 6,
+        "n_cols": 3,
+        "cells": [
+          {
+            "row": 0,
+            "col": 0,
+            "text": "Mặt hàng",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 0,
+            "col": 1,
+            "text": "Số lượng",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 0,
+            "col": 2,
+            "text": "Đơn giá",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 0,
+            "text": "Sách 4",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 1,
+            "text": "43",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 2,
+            "text": "63",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 0,
+            "text": "Sách 5",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 1,
+            "text": "63",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 2,
+            "text": "93",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 3,
+            "col": 0,
+            "text": "Sách 6",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 3,
+            "col": 1,
+            "text": "83",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 3,
+            "col": 2,
+            "text": "123",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 4,
+            "col": 0,
+            "text": "Sách 7",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 4,
+            "col": 1,
+            "text": "103",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 4,
+            "col": 2,
+            "text": "153",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 5,
+            "col": 0,
+            "text": "Sách 8",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 5,
+            "col": 1,
+            "text": "123",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 5,
+            "col": 2,
+            "text": "183",
+            "rowspan": 1,
+            "colspan": 1
+          }
+        ]
+      }
+    ],
+    "expected_source": "ocr"
+  }
+]

@@ -1,0 +1,103 @@
+{
+  "license": "CC0-1.0 synthetic original text and geometric fixtures",
+  "synthetic": true,
+  "limitations": "Generated pages are not a real-world acceptance corpus. Independent source documents share generator templates.",
+  "documents": [
+    {
+      "source_id": "clean-1",
+      "file": "clean-1.pdf",
+      "truth": "clean-1.truth.json",
+      "group": "clean",
+      "split": "tune",
+      "pages": 4
+    },
+    {
+      "source_id": "clean-2",
+      "file": "clean-2.pdf",
+      "truth": "clean-2.truth.json",
+      "group": "clean",
+      "split": "tune",
+      "pages": 4
+    },
+    {
+      "source_id": "clean-3",
+      "file": "clean-3.pdf",
+      "truth": "clean-3.truth.json",
+      "group": "clean",
+      "split": "final",
+      "pages": 4
+    },
+    {
+      "source_id": "degraded-1",
+      "file": "degraded-1.pdf",
+      "truth": "degraded-1.truth.json",
+      "group": "degraded",
+      "split": "tune",
+      "pages": 4
+    },
+    {
+      "source_id": "degraded-2",
+      "file": "degraded-2.pdf",
+      "truth": "degraded-2.truth.json",
+      "group": "degraded",
+      "split": "tune",
+      "pages": 4
+    },
+    {
+      "source_id": "degraded-3",
+      "file": "degraded-3.pdf",
+      "truth": "degraded-3.truth.json",
+      "group": "degraded",
+      "split": "final",
+      "pages": 4
+    },
+    {
+      "source_id": "tables-1",
+      "file": "tables-1.pdf",
+      "truth": "tables-1.truth.json",
+      "group": "tables",
+      "split": "tune",
+      "pages": 4
+    },
+    {
+      "source_id": "tables-2",
+      "file": "tables-2.pdf",
+      "truth": "tables-2.truth.json",
+      "group": "tables",
+      "split": "tune",
+      "pages": 4
+    },
+    {
+      "source_id": "tables-3",
+      "file": "tables-3.pdf",
+      "truth": "tables-3.truth.json",
+      "group": "tables",
+      "split": "final",
+      "pages": 4
+    },
+    {
+      "source_id": "mixed-1",
+      "file": "mixed-1.pdf",
+      "truth": "mixed-1.truth.json",
+      "group": "mixed",
+      "split": "tune",
+      "pages": 4
+    },
+    {
+      "source_id": "mixed-2",
+      "file": "mixed-2.pdf",
+      "truth": "mixed-2.truth.json",
+      "group": "mixed",
+      "split": "tune",
+      "pages": 4
+    },
+    {
+      "source_id": "mixed-3",
+      "file": "mixed-3.pdf",
+      "truth": "mixed-3.truth.json",
+      "group": "mixed",
+      "split": "final",
+      "pages": 4
+    }
+  ]
+}

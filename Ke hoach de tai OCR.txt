@@ -1,0 +1,677 @@
+KẾ HOẠCH THỰC HIỆN ĐỀ TÀI
+Ứng dụng OCR vào việc chuyển đổi định dạng tài liệu
+
+MỤC TIÊU CHÍNH
+
+Xây dựng ứng dụng cho phép người dùng tải tài liệu lên, chọn định dạng đầu ra và tải kết quả. Trọng tâm là chuyển ảnh và PDF scan tiếng Việt thành Word có thể chỉnh sửa, giữ thứ tự nội dung và hỗ trợ bảng đơn giản; bổ sung các chức năng chuyển đổi Word, Excel và PDF thông dụng.
+
+Kế hoạch tổ chức theo quan hệ phụ thuộc và tiêu chí nghiệm thu, không giới hạn thời gian. Các mốc tuần còn ghi bên dưới chỉ là phân chia tham khảo của bản đầu, không phải hạn chót hoặc lý do cắt chức năng. Đây là kế hoạch công việc sắp thực hiện, không phải nhật ký hay xác nhận công việc đã hoàn thành.
+
+PHẠM VI SẢN PHẨM
+
+Chức năng cần hoàn thành:
+1. Ảnh PNG/JPEG hoặc PDF scan → Word DOCX bằng OCR tiếng Việt, có thể nhận dạng thêm tiếng Anh.
+2. PDF có lớp chữ → Word DOCX bằng trích xuất trực tiếp; tài liệu có trang scan xen kẽ cần phân luồng từng trang.
+3. Word DOCX → PDF.
+4. Excel XLSX → PDF, cho chọn sheet và thiết lập trang in trong phạm vi công cụ hỗ trợ.
+5. Excel XLSX → Word DOCX, cho chọn sheet/vùng dữ liệu và tạo bảng Word.
+6. Giao diện tải file, chọn chức năng, xem trạng thái, tải kết quả và nhận thông báo lỗi dễ hiểu.
+
+Ưu tiên đầu vào: văn bản in tiếng Việt một cột, ảnh hoặc bản scan rõ, bảng có đường kẻ đơn giản. Chưa đặt mục tiêu tái tạo giống tuyệt đối bản gốc. Hỗ trợ bố cục nhiều cột phức tạp, chữ viết tay và bảng nhiều ô gộp là hướng phát triển sau khi phần cơ bản ổn định.
+
+Định dạng .doc và .xls cũ, PDF mã hóa, chuyển đổi hàng loạt, tài khoản người dùng, dịch vụ đám mây và tích hợp MCP không thuộc bản đầu tiên. PDF không trích xuất được chữ không mặc nhiên là PDF scan; cần kiểm tra lỗi, quyền truy cập và lớp chữ trước khi quyết định OCR.
+
+CÁC NHÓM KỸ THUẬT CHÍNH
+
+- OCR tiếng Việt: nhận dạng nội dung và vị trí từ/dòng.
+- Xử lý ảnh: sửa hướng, chỉnh nghiêng, giảm nhiễu và tăng tương phản khi cần.
+- Phân tích bố cục: nhóm từ thành dòng, đoạn; xác định thứ tự đọc và vùng bảng.
+- Nhận dạng bảng: xác định đường kẻ, hàng, cột và ánh xạ thành ô Word.
+- Trích xuất PDF: lấy chữ và tọa độ trực tiếp với tài liệu có lớp chữ phù hợp.
+- Sinh tài liệu và kết xuất: tạo DOCX có thể chỉnh sửa; dùng bộ kết xuất văn phòng để xuất PDF.
+- Tích hợp ứng dụng: điều phối tác vụ, quản lý thư mục tạm, trạng thái và lỗi.
+
+KIẾN TRÚC ĐỀ XUẤT
+
+Ứng dụng web chạy cục bộ, phục vụ một người dùng trước. Giao diện gửi file đến backend Python; backend phân loại tác vụ và gọi bộ xử lý tương ứng. Mỗi tác vụ có thư mục tạm riêng, file nguồn, file kết quả và nhật ký kỹ thuật. Giao diện chỉ cần hiển thị thông tin giúp người dùng chọn chuyển đổi và hiểu kết quả.
+
+Luồng OCR: kiểm tra file → kết xuất trang PDF thành ảnh nếu cần → xác định hướng/tiền xử lý → OCR lấy chữ và vị trí → phân tích dòng, đoạn, bảng → tạo Word → kiểm tra đầu ra.
+
+Luồng PDF có chữ: kiểm tra lớp chữ theo từng trang → trích xuất nội dung và vị trí → phân tích thứ tự đọc → tạo Word; chỉ OCR trang/vùng cần thiết.
+
+Luồng Word/Excel → PDF: kiểm tra đầu vào → chuẩn bị thiết lập trang phù hợp → gọi bộ kết xuất văn phòng → kiểm tra PDF đầu ra.
+
+Luồng Excel → Word: chọn sheet/vùng → đọc giá trị hiển thị hoặc giá trị đã tính được lưu trong file → xử lý ô gộp trong phạm vi hỗ trợ → tạo bảng Word. Thư viện đọc Excel không tự tính lại công thức; cần phát hiện thiếu kết quả lưu sẵn hoặc yêu cầu tính lại bằng bộ văn phòng.
+
+Công nghệ ứng viên, cần chốt sau thử nghiệm: Python; Tesseract với dữ liệu ngôn ngữ vie/eng; OpenCV; PyMuPDF hoặc thư viện PDF thay thế; python-docx; openpyxl; LibreOffice headless. Backend/giao diện chọn giải pháp đơn giản phù hợp năng lực hiện có. Đánh giá giấy phép của phiên bản thư viện thực tế trước khi phân phối ứng dụng.
+
+GIAI ĐOẠN 0  KHẢO SÁT TÀI LIỆU VÀ THỬ NGHIỆM CÔNG NGHỆ
+Thời gian: Tuần 1.
+
+Đóng góp cho mục tiêu chính: xác nhận các thư viện chạy được trên máy thực tế và tránh chọn công nghệ không phù hợp với tài liệu tiếng Việt.
+
+Công việc:
+- Khảo sát nhu cầu, loại tài liệu đầu vào, phần cứng và khả năng cài đặt phần mềm.
+- Đọc tài liệu chính thức của Tesseract, python-docx, công cụ PDF, openpyxl và LibreOffice; ghi phiên bản, lệnh/API và giấy phép.
+- Chạy ví dụ tối thiểu từ tài liệu: OCR một ảnh tiếng Việt; tạo một DOCX; đọc chữ PDF; xuất một DOCX và một XLSX thành PDF.
+- Ghi nhận kết quả trên Windows, các font cần dùng và thành phần phải cài riêng.
+- Lập danh sách API/lệnh được xác nhận, không sử dụng tham số do AI suy đoán.
+
+Đầu ra: bảng lựa chọn công nghệ, hướng dẫn cài đặt, các ví dụ chạy được và danh sách giới hạn.
+Kiểm tra hoàn thành: mở được các file kết quả; tiếng Việt không lỗi mã; ví dụ thực tế khớp tài liệu của phiên bản đã cài.
+Điểm kiểm soát: chưa cam kết phần trăm chính xác hoặc thời gian xử lý trước khi có số đo.
+
+GIAI ĐOẠN 1  PHÂN TÍCH YÊU CẦU VÀ CHUẨN BỊ DỮ LIỆU
+Thời gian: Tuần 2.
+
+Đóng góp cho mục tiêu chính: biến ý tưởng thành chức năng kiểm chứng được và có dữ liệu đánh giá ngay từ đầu.
+
+Công việc:
+- Viết đặc tả cho sáu nhóm chức năng trong phạm vi sản phẩm, gồm đầu vào, đầu ra, tùy chọn và lỗi.
+- Thiết kế giao diện sơ bộ, sơ đồ luồng xử lý và cấu trúc mô-đun.
+- Chuẩn bị khoảng 40–60 trang mẫu được phép sử dụng, gồm PDF có chữ, scan rõ, scan nghiêng/mờ và bảng đơn giản; thêm mẫu Word và Excel.
+- Chép và kiểm tra thủ công nội dung chuẩn cho các trang OCR, gồm dấu tiếng Việt và thứ tự đọc; ghi cấu trúc bảng chuẩn.
+- Tách dữ liệu dùng điều chỉnh và dữ liệu kiểm thử cuối theo tài liệu nguồn, tránh để bản biến đổi của cùng trang nằm ở hai nhóm.
+- Chốt giới hạn file/trang dựa trên thử nghiệm; có thể khởi đầu ở 20 MB và 30 trang/tác vụ rồi điều chỉnh theo máy.
+
+Đầu ra: đặc tả, giao diện dự kiến, bộ mẫu, nội dung chuẩn và bảng ca kiểm thử.
+Kiểm tra hoàn thành: mỗi chức năng có ít nhất một ca thành công và một ca lỗi; dữ liệu mẫu có nhãn loại tài liệu và nguồn sử dụng.
+Điểm kiểm soát: không dùng tài liệu công ty chưa được phép; không chọn toàn mẫu quá dễ.
+Tham chiếu: đặc tả do giai đoạn này tạo và tài liệu định dạng/công cụ đã chọn ở giai đoạn 0.
+
+GIAI ĐOẠN 2  TIỀN XỬ LÝ ẢNH VÀ OCR CƠ BẢN
+Thời gian: Tuần 3–4.
+
+Đóng góp cho mục tiêu chính: tạo được nội dung tiếng Việt có thể chỉnh sửa từ ảnh và PDF scan.
+
+Công việc:
+- Đọc đúng loại file và kiểm tra số trang; kết xuất PDF scan thành ảnh ở độ phân giải thử nghiệm phù hợp.
+- Xây dựng OCR cơ sở chưa áp dụng bộ lọc để có số liệu đối chiếu.
+- Bổ sung sửa hướng/chỉnh nghiêng, giảm nhiễu, tương phản; chỉ giữ bước cải thiện kết quả trên dữ liệu thử.
+- Lấy văn bản, hộp tọa độ và điểm tin cậy; lưu kết quả trung gian để kiểm tra.
+- Xử lý từng trang và lỗi trang; tạo DOCX văn bản đơn giản theo thứ tự đọc.
+
+Đầu ra: mô-đun ảnh/PDF scan → văn bản và DOCX cơ bản; báo cáo so sánh trước/sau tiền xử lý.
+Kiểm tra hoàn thành: chạy được tài liệu nhiều trang; giữ dấu tiếng Việt và ngắt trang hợp lý; lỗi không làm mất kết quả tác vụ khác.
+Điểm kiểm soát: không coi điểm tin cậy OCR là tỷ lệ chính xác; không áp dụng nhị phân hóa hoặc làm nét cho mọi ảnh một cách bắt buộc.
+Tham chiếu: Tesseract Command-Line Usage, ImproveQuality; tài liệu OpenCV và công cụ PDF của phiên bản đã chọn.
+
+GIAI ĐOẠN 3  TÁI TẠO BỐ CỤC VÀ BẢNG TRONG WORD
+Thời gian: Tuần 5–6.
+
+Đóng góp cho mục tiêu chính: biến chữ nhận dạng thành tài liệu có thể đọc và chỉnh sửa thuận tiện.
+
+Công việc:
+- Nhóm từ thành dòng và đoạn dựa trên tọa độ; xác định thứ tự đọc cho tài liệu một cột.
+- Tách vùng bảng có đường kẻ; nhận diện hàng/cột và OCR nội dung theo ô.
+- Tạo đoạn văn, tiêu đề khi có căn cứ, bảng Word và ngắt trang bằng python-docx.
+- Xây dựng phương án dự phòng khi không tái tạo được bảng: xuất nội dung theo thứ tự và thông báo giới hạn, tránh âm thầm mất dữ liệu.
+- So sánh từng file Word với nguồn về nội dung, thứ tự đọc và cấu trúc bảng.
+
+Đầu ra: DOCX có đoạn văn và bảng đơn giản có thể sửa; danh sách bố cục hỗ trợ.
+Kiểm tra hoàn thành: sửa được chữ và từng ô bảng trong Word; không dùng ảnh toàn trang để thay thế chức năng chuyển sang Word có thể chỉnh sửa.
+Điểm kiểm soát: ưu tiên giữ nội dung hơn ép bố cục giống tuyệt đối; không tự đoán ô gộp hay thêm nội dung thiếu.
+Tham chiếu: python-docx Quickstart và API đoạn văn, bảng; kết quả tọa độ OCR đã xác nhận ở giai đoạn 2.
+
+GIAI ĐOẠN 4  BỔ SUNG CÁC CHUYỂN ĐỔI ĐỊNH DẠNG
+Thời gian: Tuần 7–8.
+
+Đóng góp cho mục tiêu chính: hoàn thiện công cụ chuyển đổi thường dùng bên cạnh chức năng OCR.
+
+Công việc:
+- PDF có lớp chữ → Word: trích xuất chữ và vị trí; phân luồng theo trang với tài liệu hỗn hợp; dùng lại bộ dựng Word.
+- Word → PDF: tích hợp bộ kết xuất, kiểm tra font, bảng, ảnh và số trang.
+- Excel → PDF: xử lý sheet, vùng in, chiều giấy và bảng rộng trong phạm vi công cụ hỗ trợ; thông báo rõ thiết lập được áp dụng.
+- Excel → Word: cho chọn sheet/vùng dữ liệu; chuyển thành bảng, xử lý kiểu dữ liệu và ô gộp đơn giản.
+- Phát hiện công thức thiếu kết quả tính sẵn; tính lại bằng bộ văn phòng khi có hỗ trợ hoặc trả thông báo rõ.
+
+Đầu ra: năm luồng chuyển đổi ảnh/PDF/Word/Excel có thể gọi độc lập.
+Kiểm tra hoàn thành: đối chiếu số sheet, hàng/cột, giá trị số/ngày và nội dung; mở được file bằng ứng dụng văn phòng; kiểm tra PDF nhiều trang.
+Điểm kiểm soát: không OCR lại toàn bộ PDF có chữ; không coi đọc công thức là tính công thức; không cho người dùng chọn sheet nhưng xuất nhầm cả workbook.
+Tham chiếu: tài liệu PyMuPDF, openpyxl, python-docx và LibreOffice; sử dụng đúng lệnh/API được xác nhận trong giai đoạn 0.
+
+GIAI ĐOẠN 5  GIAO DIỆN VÀ TÍCH HỢP ỨNG DỤNG
+Thời gian: Tuần 9–10.
+
+Đóng góp cho mục tiêu chính: giúp người dùng thực hiện toàn bộ quy trình chuyển đổi qua một giao diện thống nhất.
+
+Công việc:
+- Xây dựng màn hình tải file, chọn kiểu chuyển đổi, ngôn ngữ OCR và sheet/vùng dữ liệu khi liên quan.
+- Hiển thị trạng thái chờ, đang xử lý, thành công, thất bại; hỗ trợ tải kết quả.
+- Tạo mã tác vụ và thư mục tạm riêng; quy định thời gian giữ file và xóa file hết hạn.
+- Kiểm tra loại file thực tế, kích thước, số trang; đặt thời gian chờ xử lý và thông báo file lỗi/mã hóa/định dạng chưa hỗ trợ.
+- Gọi chương trình chuyển đổi bằng danh sách đối số, không ghép tên file người dùng thành chuỗi lệnh shell.
+- Kiểm tra tên file tiếng Việt, tên trùng nhau và các tác vụ liên tiếp.
+
+Đầu ra: bản ứng dụng dùng được trên máy thực tập và hướng dẫn chạy thử.
+Kiểm tra hoàn thành: người khác có thể chuyển file và tải kết quả mà không thao tác dòng lệnh; tác vụ lỗi không chặn tác vụ sau; file đã hết hạn được dọn đúng.
+Điểm kiểm soát: không thêm đăng nhập, microservices hoặc nhiều máy chủ khi bản cục bộ chưa ổn định; không đưa đường dẫn nội bộ hay log kỹ thuật dài vào giao diện.
+Tham chiếu: tài liệu framework được chốt ở giai đoạn 0 và hợp đồng đầu vào/đầu ra của các mô-đun.
+
+GIAI ĐOẠN 6  KIỂM THỬ VÀ ĐÁNH GIÁ
+Thời gian: Tuần 11.
+
+Đóng góp cho mục tiêu chính: chứng minh công cụ hoạt động đến mức nào và xác định rõ trường hợp còn hạn chế.
+
+Công việc:
+- Khóa cấu hình trước khi chạy bộ kiểm thử cuối; ghi phiên bản công cụ và cấu hình máy.
+- Đo CER = (số ký tự thay thế + bị xóa + thêm vào) / số ký tự chuẩn. CER thấp hơn là tốt hơn; có thể lớn hơn 100% khi lỗi thêm nhiều.
+- Công bố quy tắc chuẩn hóa khoảng trắng/Unicode trước khi đo; giữ nguyên dấu tiếng Việt và không loại bỏ lỗi nội dung.
+- Đánh giá bảng bằng số hàng/cột đúng, nội dung ô đúng và khả năng chỉnh sửa; đánh giá thứ tự đọc riêng với độ chính xác chữ.
+- Đo thời gian xử lý, số trang, tỷ lệ tác vụ thành công và lỗi theo từng nhóm tài liệu; lặp lại tác vụ đo thời gian khi cần.
+- So sánh OCR cơ sở với phiên bản có tiền xử lý trên cùng dữ liệu và phần cứng; không trộn kết quả PDF trích xuất trực tiếp vào kết quả OCR.
+- Kiểm thử file hỏng, tên tiếng Việt, trang xoay, PDF hỗn hợp, bảng rộng và công thức Excel.
+
+Đầu ra: bảng kết quả, mẫu đầu ra minh họa, danh sách lỗi đã sửa và giới hạn còn lại.
+Kiểm tra hoàn thành: toàn bộ ca bắt buộc đã chạy; người dùng nhận được kết quả hoặc lỗi rõ ràng; kết quả đánh giá có thể chạy lại và đối chiếu.
+Điểm kiểm soát: không công bố mức chính xác chưa đo; không điều chỉnh trên bộ kiểm thử cuối rồi báo cáo như dữ liệu chưa từng dùng. Nếu sửa sau kiểm thử, ghi rõ phiên bản và chạy lại các ca bị ảnh hưởng.
+Tham chiếu: bộ dữ liệu chuẩn và ca kiểm thử giai đoạn 1; định nghĩa chỉ số trong giai đoạn này.
+
+GIAI ĐOẠN 7  HOÀN THIỆN VÀ BÀN GIAO
+Thời gian: Tuần 12.
+
+Đóng góp cho mục tiêu chính: tạo sản phẩm có thể cài, sử dụng và trình bày trong báo cáo thực tập.
+
+Công việc:
+- Đối chiếu chức năng cuối với đặc tả; kiểm tra API/lệnh thực tế khớp tài liệu phiên bản đang dùng.
+- Chạy lại các ca trọng yếu sau sửa lỗi và một vòng cài đặt theo hướng dẫn trên môi trường sạch phù hợp.
+- Đóng gói mã nguồn, khai báo phụ thuộc, hướng dẫn cài công cụ hệ thống và font.
+- Viết hướng dẫn sử dụng, mô tả kiến trúc, thuật toán, dữ liệu, kết quả và giới hạn.
+- Chuẩn bị báo cáo, slide và kịch bản demo: PDF scan tiếng Việt → Word có bảng; Word → PDF; Excel → Word/PDF.
+- Ghi rõ nguồn tài liệu, giấy phép và dữ liệu minh họa được phép bàn giao.
+
+Đầu ra: mã nguồn, hướng dẫn cài/chạy, bộ mẫu, kết quả kiểm thử và báo cáo thực tập.
+Kiểm tra hoàn thành: cài và chạy theo hướng dẫn; demo thành công trên mẫu đã chuẩn bị; file đầu ra có thể chỉnh sửa hoặc mở đúng định dạng; giới hạn được trình bày đúng kết quả đo.
+Điểm kiểm soát: không đưa tài liệu riêng của công ty vào bộ demo/phân phối khi chưa được phép.
+Tham chiếu: đặc tả, tài liệu công nghệ và kết quả kiểm thử đã tạo trong các giai đoạn trước.
+
+MỐC KIỂM SOÁT PHẠM VI
+
+- Cuối tuần 1: chốt công nghệ sau khi ví dụ tối thiểu chạy được.
+- Hoàn thành luồng ảnh/PDF scan → DOCX văn bản trước khi nghiệm thu bước dựng bố cục; tích hợp giao diện tối thiểu để kiểm chứng luồng đầu cuối từ sớm.
+- Cuối tuần 6: phải có bảng đơn giản và thứ tự đọc ổn định trên mẫu mục tiêu; không mở rộng sang chữ viết tay.
+- Cuối tuần 8: chốt danh sách chuyển đổi hoạt động; ghi rõ chức năng thiếu thay vì bỏ qua trong báo cáo.
+- Chốt phiên bản nghiệm thu khi các chức năng trong phạm vi đã đạt tiêu chí; chức năng chưa đạt phải tiếp tục xử lý hoặc thay đổi phạm vi có ghi nhận, không mặc nhiên bỏ do thời gian.
+
+TÀI LIỆU CHÍNH THỨC ĐỂ TRIỂN KHAI
+
+- Tesseract Command-Line Usage: https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html
+- Tesseract ImproveQuality: https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html
+- Tesseract dữ liệu ngôn ngữ: https://tesseract-ocr.github.io/tessdoc/Data-Files.html
+- python-docx Quickstart: https://python-docx.readthedocs.io/en/latest/user/quickstart.html
+- PyMuPDF Recipes Text: https://pymupdf.readthedocs.io/en/latest/recipes-text.html
+- openpyxl Tutorial: https://openpyxl.readthedocs.io/en/stable/tutorial.html
+- LibreOffice PDF command line parameters: https://help.libreoffice.org/latest/en-US/text/shared/guide/pdf_params.html
+
+Các nguồn trên là tài liệu tra cứu; không thay thế bước cài đặt và xác nhận API trên phiên bản thực tế.
+
+KẾT QUẢ KHẢO SÁT TÀI LIỆU CHO KẾ HOẠCH
+
+Đã đối chiếu tài liệu chính thức cho các cách gọi sau; chưa cài đặt hoặc chạy thử phần mềm trong lần lập kế hoạch này.
+
+1. Tesseract: mã ngôn ngữ vie; có thể kết hợp vie+eng. Lệnh ví dụ:
+   tesseract input.png output -l vie+eng --psm 3 tsv
+   Đầu ra TSV có tọa độ, cấp dòng/từ, điểm tin cậy và chữ; dùng làm dữ liệu trung gian. Tesseract không tự tạo DOCX hay đảm bảo nhận dạng cấu trúc bảng.
+   Tham chiếu: Command-Line Usage, mục Using Multiple Languages và TSV output; bảng ngôn ngữ tại https://tesseract-ocr.github.io/tessdoc/Data-Files-in-different-versions.html
+
+2. python-docx: ví dụ chính thức sử dụng Document(), add_paragraph(), add_heading(), add_table(rows=..., cols=...), table.add_row(), add_page_break() và save(). Dùng tạo Word, không dùng để kết xuất PDF.
+   Tham chiếu: https://python-docx.readthedocs.io/en/latest/ mục What it can do.
+
+3. LibreOffice: tham số được tài liệu mô tả là --convert-to OutputFileExtension[:OutputFilterName[:OutputFilterParams]] và --outdir output_dir. Windows có soffice.com cho tác vụ console; profile riêng dùng -env:UserInstallation=file:///... . Khi triển khai phải kiểm tra file đích tồn tại và mở được, không chỉ xem mã thoát.
+   Tham chiếu: https://help.libreoffice.org/latest/en-US/text/shared/guide/start_parameters.html mục File open arguments.
+
+4. PyMuPDF: import pymupdf; pymupdf.open(filename); page.get_text("text") hoặc page.get_text("blocks"); Document.close(). Chi tiết raster hóa cần đọc thêm Page API theo phiên bản chọn.
+   Tham chiếu: https://pymupdf.readthedocs.io/en/latest/tutorial.html các mục Opening a Document, Rendering a Page và Extracting Text and Images.
+   Giấy phép: AGPL hoặc commercial; đối chiếu điều kiện triển khai tại https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright trước khi chốt.
+
+5. OCRmyPDF có thể là tiện ích bổ trợ tạo PDF có lớp chữ, không phải công cụ xuất Word. pdf2docx có thể thử để đối chiếu PDF có chữ, nhưng không chọn làm nền tảng bắt buộc: README hiện thông báo Artifex không còn chủ động duy trì. Giấy phép hiện tại của pdf2docx là MIT; phụ thuộc PyMuPDF có giấy phép riêng.
+   Tham chiếu: https://ocrmypdf.readthedocs.io/en/latest/cookbook.html và https://github.com/ArtifexSoftware/pdf2docx
+
+OpenCV, openpyxl và framework giao diện vẫn cần khảo sát API chi tiết tại giai đoạn 0. Tất cả công nghệ nêu trong kế hoạch là lựa chọn đề xuất, không phải bằng chứng đã triển khai trên máy thực tập.
+
+====================================================================
+PHỤ LỤC KỸ THUẬT CHI TIẾT
+(Thiết kế triển khai; các ngưỡng số là cấu hình thử nghiệm cần kiểm chứng, trừ giới hạn sản phẩm được công bố rõ.)
+====================================================================
+
+A. MÔ HÌNH TÀI LIỆU TRUNG GIAN (IR) — THIẾT KẾ BẮT BUỘC
+
+Đây là quyết định kiến trúc quan trọng nhất của đề tài và bản kế hoạch chính chưa nêu.
+Không được đi thẳng từ OCR sang DOCX. Mọi luồng đọc tài liệu phải quy về một cấu trúc
+trung gian duy nhất, sau đó một bộ dựng Word duy nhất đọc IR để sinh DOCX.
+
+Lý do:
+- Ba nguồn khác nhau (OCR ảnh, OCR PDF scan, trích xuất PDF có chữ) cho ra cùng một IR;
+  nhờ vậy chỉ phải viết và sửa một bộ dựng Word thay vì ba.
+- IR là điểm chèn để kiểm thử tự động: so sánh IR với nhãn chuẩn rẻ hơn so sánh file DOCX.
+- IR cho phép đổi công cụ OCR qua adapter mà vẫn dùng lại bộ dựng Word. VietOCR chủ yếu nhận dạng ảnh dòng chữ nên cần bộ phát hiện/cắt dòng và ánh xạ tọa độ; không phải thay thế trực tiếp toàn bộ pipeline Tesseract.
+- IR lưu điểm tin cậy từng từ, phục vụ tô màu hoặc báo cáo vùng nghi ngờ cho người dùng.
+
+Cấu trúc đề xuất (tuần tự hóa JSON, UTF-8, không BOM):
+
+Document { schema_version, source, tool_versions{}, processing_config{}, pages[ Page ] }
+Page {
+  index, width_px, height_px, dpi, rotation_deg, source_to_page_transform,
+  source_kind: "ocr" | "text_layer" | "mixed",
+  blocks[ Block ]
+}
+Block {
+  type: "text" | "table" | "image" | "header" | "footer",
+  bbox: [x0, y0, x1, y1], reading_order: int, confidence: float,
+  lines?: [ Line ], table?: Table
+}
+Line {
+  bbox, text, confidence,
+  height_px, is_bold_guess: bool, indent_px: float,
+  words[ Word ]
+}
+Word { text, bbox, confidence }
+Table {
+  bbox, n_rows, n_cols,
+  cells[ { row, col, rowspan, colspan, bbox, text, confidence } ]
+}
+
+Quy ước bắt buộc:
+- Tọa độ luôn tính theo pixel của trang đã chuẩn hóa (sau khi sửa hướng), gốc trên-trái.
+- `reading_order` là số nguyên tăng dần trong phạm vi một trang, không phải thứ tự đọc toàn tài liệu.
+- Một Word không bao giờ nằm trong hai Line; một Line không nằm trong hai Block.
+- Mỗi nguồn OCR có engine, phiên bản, confidence_scale và định nghĩa điểm riêng; confidence có thể null khi không có điểm (ví dụ PDF trích xuất trực tiếp). Giữ điểm gốc nhưng không so sánh trực tiếp giữa các engine; điểm block/dòng phải ghi cách tổng hợp. Không coi điểm tin cậy là xác suất đúng đã hiệu chuẩn.
+- PDF dùng đơn vị point; phải chuyển về hệ pixel chung theo DPI và phép biến đổi đã lưu. Sửa phối cảnh, cắt ảnh, xoay đều phải lưu phép ánh xạ về trang gốc; không chỉ lưu góc xoay.
+- Block ảnh phải có tham chiếu asset và tọa độ; span văn bản có thể lưu font, size_pt và flags khi lấy được từ PDF. Không tự tạo metadata font thật cho OCR.
+- Header/footer được tách khỏi luồng nội dung nhưng vẫn giữ trong IR để bộ dựng Word có thể
+  đưa vào phần header/footer của DOCX hoặc bỏ hẳn tùy tùy chọn.
+
+Lưu IR ra đĩa cho mỗi tác vụ dưới dạng `<task_id>.ir.json`. Đây là artefact chẩn đoán:
+khi DOCX sai, xem IR để biết lỗi ở tầng đọc hay tầng dựng.
+
+B. OCR TESSERACT — THAM SỐ VÀ GIỚI HẠN THỰC TẾ
+
+B.1 Lệnh cơ sở và các tham số có ảnh hưởng thật
+
+  tesseract input.png output -l vie+eng --oem 1 --psm 3 --dpi 300 \
+      -c preserve_interword_spaces=1 tsv
+
+- `--oem 1`: chỉ dùng engine LSTM. Không dùng `--oem 0` (legacy) cho tiếng Việt.
+- `--dpi`: khai báo đúng độ phân giải khi đã biết, ví dụ 300 cho trang PDF raster hóa ở 300 dpi. Khai báo DPI không làm tăng chi tiết của ảnh thấp độ phân giải; hành vi ước lượng/cảnh báo khi thiếu DPI cần kiểm tra theo phiên bản, không mặc định khẳng định luôn dùng 70 dpi.
+- `preserve_interword_spaces=1`: tùy chọn thử nghiệm giữ nhiều khoảng trắng trong đầu ra văn bản, không phải điều kiện bắt buộc riêng cho tiếng Việt. Với TSV, dùng tọa độ và cấu trúc dòng/từ để dựng khoảng cách; đo tác động thay vì giả định tham số sửa lỗi tách âm tiết. Tiếng Việt có nhiều từ gồm nhiều âm tiết.
+- `--psm`: chọn theo loại trang, không cố định một giá trị cho mọi ảnh.
+    3 = tự động phân tích trang (mặc định, dùng khi chưa biết).
+    4 = một cột văn bản có kích thước thay đổi — là cấu hình ứng viên cho văn bản một cột, cần so sánh với 3 và 6 trên mẫu thực.
+    6 = một khối văn bản thống nhất — tốt cho ảnh crop một đoạn.
+    11/12 = văn bản thưa, không theo thứ tự — dùng cho ảnh chụp rời rạc.
+    0 = chỉ phát hiện hướng (OSD), cần gói `osd.traineddata`.
+- `-l vie+eng`: thứ tự ngôn ngữ có ảnh hưởng. Đặt `vie` trước khi tài liệu chủ yếu tiếng Việt.
+
+B.2 Lựa chọn dữ liệu ngôn ngữ
+
+Có ba bộ ứng viên: `tessdata_fast`, `tessdata`, `tessdata_best`; chúng khác nhau về mô hình, khả năng engine và đánh đổi tốc độ/chất lượng. Không đảm bảo best luôn tốt nhất trên mọi tài liệu. Đo cả ba với cấu hình tương thích trên cùng bộ mẫu trước khi chốt, và ghi rõ
+đã dùng bộ nào trong báo cáo — kết quả CER chỉ có nghĩa khi đi kèm tên bộ dữ liệu.
+
+Cài đặt trên Windows: đặt biến môi trường `TESSDATA_PREFIX` trỏ tới thư mục chứa
+`vie.traineddata`; nếu không, phải truyền `--tessdata-dir` trong mọi lệnh gọi.
+
+B.3 Đọc đầu ra TSV
+
+TSV có 12 cột: level, page_num, block_num, par_num, line_num, word_num, left, top,
+width, height, conf, text.
+- level 1 = trang, 2 = khối, 3 = đoạn, 4 = dòng, 5 = từ. Chỉ lấy level 5 để dựng Word,
+  nhưng phải dùng level 3/4 để biết ranh giới đoạn do Tesseract đề xuất — hữu ích làm
+  gợi ý, không phải chân lý.
+- `conf` = -1 ở các dòng level < 5. Bỏ qua, không tính trung bình.
+- Đọc TSV theo đúng dialect và encoding của đầu ra phiên bản dùng, kiểm tra đủ 12 cột; không giả định csv.reader tự xử lý được tab/xuống dòng chưa escape trong text. Nếu cấu trúc bản ghi lỗi, báo lỗi hoặc giữ dữ liệu thô để chẩn đoán, không âm thầm lệch cột.
+- TSV không chứa thông tin font, đậm/nhạt hay kích thước chữ. Mọi suy đoán định dạng
+  phải dựa trên chiều cao hộp bao và hình dạng, không phải metadata.
+
+B.4 Giới hạn cần ghi vào báo cáo
+- Tesseract không cho biết ô bảng; nó chỉ trả chữ kèm tọa độ.
+- Không kỳ vọng engine tự sửa hết lỗi dấu. Hiệu quả user words/dictionary phụ thuộc phiên bản, cấu hình và dữ liệu; cần kiểm thử trước khi kết luận. Hậu xử lý sửa chữ là tính năng tùy chọn cần đánh giá tác động riêng, không bắt buộc sửa tự động.
+- Điểm tin cậy của Tesseract là độ tin cậy của mô hình, KHÔNG phải xác suất đúng.
+  Một từ conf 95 vẫn có thể sai dấu. Không dùng conf để tính tỷ lệ chính xác.
+
+B.5 Hậu xử lý tiếng Việt và bảo toàn nội dung
+
+1. Chuẩn hóa Unicode về NFC cho toàn bộ văn bản trước khi so sánh và trước khi ghi DOCX.
+   Tiếng Việt có hai cách mã hóa (dấu rời NFD / dấu liền NFC); nếu không chuẩn hóa,
+   hai chuỗi nhìn giống nhau sẽ bị tính là khác và CER tăng giả tạo.
+2. Có thể thử danh sách âm tiết từ từ điển có nguồn và giấy phép rõ; không lấy từ nội dung chuẩn của bộ kiểm thử cuối. Với token conf thấp, dùng khoảng cách Levenshtein để đề xuất ứng viên; ngưỡng cần hiệu chỉnh trên tập điều chỉnh. Ứng viên duy nhất trong từ điển không bảo đảm đúng ý nghĩa.
+3. Bảng nhầm lẫn dấu thường gặp cần ưu tiên: hỏi/ngã, sắc/huyền, ơ/ư, ă/â, d/đ, i/y.
+   Chỉ sửa khi từ kết quả hợp lệ và từ gốc không hợp lệ.
+4. Không tự sửa tên riêng, số, mã, đơn vị. Dấu hiệu chữ số hoặc viết hoa chỉ là bộ lọc sơ bộ, không nhận diện đầy đủ tên riêng. Mặc định chỉ gợi ý và cho người dùng xác nhận; tự sửa chỉ bật rõ ràng với quy tắc đã kiểm chứng, có khả năng hoàn tác.
+5. Ghi lại số từ đã sửa để báo cáo tách bạch "CER trước hậu xử lý" và "CER sau hậu xử lý".
+   Đây là một kết quả đo có giá trị, không được gộp chung.
+6. Giữ nguyên raw_text, normalized_text và danh sách đề xuất/thay đổi gồm vị trí, trước/sau, lý do, trạng thái xác nhận. Đo cả trường hợp hậu xử lý làm sai nội dung vốn đúng; không cam kết luôn giảm CER.
+
+C. TIỀN XỬ LÝ ẢNH — THỨ TỰ VÀ ĐIỀU KIỆN ÁP DỤNG
+
+Nguyên tắc: mỗi bước chỉ bật khi nó đo được là có lợi trên tập điều chỉnh. Không bật toàn bộ
+theo mặc định. Thứ tự thực hiện cố định:
+
+1. Đọc metadata → nếu có EXIF orientation, xoay theo EXIF trước mọi bước khác.
+2. Phát hiện hướng 180°/90° bằng `tesseract --psm 0` (OSD). Chỉ xoay khi OSD trả về
+   orientation khác 0 với confidence ≥ 1.0; nếu OSD thất bại, giữ nguyên và ghi cảnh báo.
+3. Cắt viền/biên đen do scan hoặc chụp: tìm contour lớn nhất, lấy `minAreaRect`, hiệu chỉnh
+   phối cảnh (perspective transform) nếu ảnh là ảnh chụp nghiêng giấy.
+4. Chỉnh nghiêng (deskew): ước lượng góc bằng Hough transform trên cạnh ngang, hoặc
+   `minAreaRect` trên các thành phần liên thông. Chỉ xoay khi |góc| ≥ 0.3° và ≤ 15°.
+5. Tăng tương phản cục bộ bằng CLAHE (`cv2.createCLAHE`) cho ảnh chụp thiếu sáng.
+   Với scan đã đều sáng, bước này thường không giúp và có thể làm hại — phải đo.
+6. Giảm nhiễu: `cv2.fastNlMeansDenoising` cho ảnh nhiễu hạt hoặc ảnh chụp.
+7. Nhị phân hóa: CHỈ khi cần. Tesseract 4/5 có tiền xử lý nội bộ (Otsu) và thường đạt
+   kết quả tốt hơn trên ảnh xám gốc. Nếu nhị phân hóa, dùng `adaptiveThreshold` với
+   `ADAPTIVE_THRESH_GAUSSIAN_C`, không dùng ngưỡng toàn cục cho ảnh có bóng đổ.
+
+Bắt buộc lưu ảnh trung gian của từng bước vào thư mục chẩn đoán, kèm ảnh gốc. Khi CER xấu đi,
+phải chỉ ra được bước nào gây ra, nếu không thì không được giữ bước đó.
+
+Raster hóa PDF: dùng 300 dpi làm mặc định. Ghi rõ dpi vào tên file và vào IR. Không raster
+ở 600 dpi cho toàn bộ tài liệu vì chi phí bộ nhớ tăng gấp bốn mà lợi ích thường không đáng.
+
+D. BỐ CỤC VÀ THỨ TỰ ĐỌC
+
+D.1 Gom từ thành dòng
+Sắp từ theo `top`. Hai từ thuộc cùng dòng khi phần chồng dọc của hộp bao ≥ 50% chiều cao
+nhỏ hơn. Dùng trung vị chiều cao của trang làm ngưỡng, không dùng hằng số pixel.
+Sau khi gom, sắp trong dòng theo `left`.
+
+D.2 Gom dòng thành đoạn
+Ngắt đoạn khi khoảng cách dọc giữa hai dòng > 1.5 × trung vị khoảng cách dòng của trang.
+Thụt đầu dòng: nếu `left` của dòng đầu lớn hơn `left` phổ biến của khối ≥ 1 ký tự, coi là
+dòng mở đầu đoạn. Kéo dòng cuối đoạn ngắn hơn 60% độ rộng khối cũng là dấu hiệu ngắt đoạn.
+
+D.3 Phát hiện tiêu đề (không có metadata font, chỉ dùng hình học)
+Tín hiệu cộng điểm, cần ≥ 2 tín hiệu cùng lúc mới gán tiêu đề:
+- Chiều cao dòng ≥ 1.3 × trung vị chiều cao chữ của trang.
+- Dòng ngắn hơn 70% độ rộng khối và căn giữa (tâm dòng lệch tâm khối < 5%).
+- Khớp mẫu đánh số: "CHƯƠNG ...", "PHẦN ...", "MỤC ...", "1.", "1.1", "I.", "a)".
+- Toàn chữ hoa (≥ 80% ký tự là chữ hoa) hoặc kết thúc không có dấu chấm câu.
+Gán cấp tiêu đề theo mẫu đánh số và chiều cao tương đối. Không bao giờ đoán quá 3 cấp.
+
+D.4 Header/footer
+Thu thập các dòng nằm trong 8% trên và 8% dưới chiều cao trang trên toàn tài liệu.
+Dòng xuất hiện ở ≥ 60% số trang với nội dung gần giống nhau → header/footer.
+Khớp regex số trang: `^\s*(Trang\s*)?\d+(\s*/\s*\d+)?\s*$`. Loại khỏi nội dung chính,
+đưa vào phần header/footer DOCX hoặc bỏ, theo tùy chọn người dùng.
+
+D.5 Thứ tự đọc
+Với tài liệu một cột: sắp block theo `top`, phá hòa theo `left`. Đủ cho phạm vi đề tài.
+Phát hiện nhiều cột (chỉ để cảnh báo, không xử lý): dựng histogram chiếu theo trục x của
+các hộp bao từ; nếu tồn tại khe trống dọc rộng ≥ 5% chiều rộng trang và chạy suốt ≥ 50%
+chiều cao trang → có khả năng nhiều cột. Khi đó phải cảnh báo người dùng thay vì âm thầm
+xuất sai thứ tự.
+
+E. BẢNG — CÁCH LÀM VÀ CÁCH THẤT BẠI AN TOÀN
+
+E.1 Phát hiện đường kẻ
+Chuyển ảnh sang nhị phân đảo, dùng phép biến đổi hình thái:
+- Kernel ngang (1 × W/20) giữ lại đường kẻ ngang.
+- Kernel dọc (H/20 × 1) giữ lại đường kẻ dọc.
+  Hai dòng trên dùng quy ước kích thước ma trận (hàng × cột). OpenCV getStructuringElement dùng (width, height): kernel ngang truyền (max(1, W//20), 1), kernel dọc truyền (1, max(1, H//20)). Kích thước là cấu hình thử nghiệm, cần thích nghi độ phân giải và độ dài đoạn kẻ.
+Giao của hai ảnh cho ma trận giao điểm. Nhóm các đường gần nhau (khoảng cách < 3 px) thành
+một đường. Từ danh sách tọa độ x và y của đường, dựng lưới ô.
+
+E.2 Ánh xạ ô và ô gộp
+- Gán mỗi từ vào ô chứa tâm hộp bao của từ.
+- Ô gộp: nếu tồn tại đoạn thẳng nội bộ bị thiếu giữa hai ô kề, đánh dấu khả năng gộp theo
+  một chiều. Xác minh tính liên tục của các cạnh còn lại và chữ nằm hợp lý trong vùng ô gộp; ô gộp có thể chứa chữ, không yêu cầu vùng gộp rỗng. Đường kẻ đứt do scan không đủ chứng minh ô gộp. Không đoán gộp chỉ dựa trên khoảng trắng.
+- Bảng không có đường kẻ: chỉ thử phát hiện bằng chiếu khoảng trắng khi có ≥ 2 cột và ≥ 3
+  hàng đều nhau. Nếu không chắc, KHÔNG dựng bảng.
+  Đây là nghiên cứu mở rộng; không thuộc nghiệm thu bảng có đường kẻ của bản cơ sở.
+
+E.3 Ngưỡng chấp nhận (định nghĩa "bảng đơn giản" của đề tài)
+Chỉ dựng bảng Word khi thỏa tất cả:
+- Có đường kẻ bao ngoài liên tục.
+- ≥ 2 hàng và ≥ 2 cột, ≤ 8 cột, ≤ 30 hàng.
+- Các cột có độ rộng tương đối đều (độ lệch chuẩn của độ rộng cột < 30% giá trị trung vị),
+  hoặc là bảng có cột đầu rõ ràng.
+  Độ đều cột chỉ là dấu hiệu phụ để phát hiện, không phải điều kiện bắt buộc của phạm vi: bảng hợp lệ thường có cột tên hàng rộng hơn cột số lượng. Tiêu chí bắt buộc là xác định được ranh giới hàng/cột và ánh xạ ô nhất quán.
+- Không có ô gộp phức tạp (gộp cả hàng và cột cùng lúc).
+Không thỏa → xuất nội dung theo dòng, phân tách bằng tab, kèm cảnh báo
+"Không nhận dạng được cấu trúc bảng; nội dung được giữ nguyên dạng văn bản."
+
+E.4 Dựng bảng trong python-docx
+- Dùng kiểu `Table Grid` để có đường kẻ hiển thị.
+- Đặt độ rộng cột tỉ lệ theo tọa độ gốc: `cell.width = Emu(...)`, và đặt `table.autofit = False`.
+- Nếu vượt chiều rộng trang, giảm tỉ lệ đều thay vì để bảng tràn ra ngoài lề.
+- Ô rỗng phải được tạo thật (không bỏ qua), nếu không số cột sẽ lệch ở các hàng sau.
+
+F. PDF CÓ LỚP CHỮ — KIỂM TRA VÀ PHÂN LUỒNG
+
+F.1 Kiểm tra theo từng trang, không theo cả file
+Một file có thể có trang văn bản xen trang scan. Với mỗi trang đo:
+- Số ký tự trích được (`page.get_text("text")`).
+- Số block có chữ và diện tích chữ / diện tích trang.
+- Tỷ lệ ký tự bất thường: U+FFFD, ký tự điều khiển, ký tự thuộc khối Private Use.
+- Số ảnh phủ gần kín trang (`page.get_images()` kèm bbox chiếm > 80% diện tích).
+Các mốc 100 ký tự, 5% ký tự bất thường và ảnh phủ 80% chỉ là dấu hiệu thử nghiệm, không đủ kết luận trang là scan. Kết hợp chất lượng chữ, vùng hiển thị và lớp ảnh; giữ trang ít chữ nhưng hợp lệ (bìa, trang cuối). Với ảnh phủ trang và có chữ, kiểm tra lớp OCR sẵn có trước khi quyết định OCR lại. Có trạng thái blank, usable_text, needs_ocr và unreadable/protected; lưu lý do quyết định. Dùng get_image_info() hoặc API bbox được tài liệu phiên bản hỗ trợ; get_images() riêng lẻ không cung cấp đủ vị trí hiển thị để tính diện tích phủ.
+
+F.2 Nguyên nhân PDF không trích được chữ (phải phân biệt trong báo cáo)
+- PDF scan thuần (ảnh trong PDF) → OCR là đúng.
+- PDF có chữ nhưng font CID thiếu bảng `ToUnicode` → trích ra ký tự rác. Đây KHÔNG phải
+  scan; OCR lại là hợp lý nhưng phải ghi rõ nguyên nhân khác.
+- PDF được bảo vệ bằng mật khẩu hoặc chặn trích xuất → báo lỗi rõ, không OCR.
+- PDF chỉ có vector đồ họa có thể chứa chữ chuyển thành đường nét. Nếu có nội dung hiển thị, raster hóa và thử OCR; nếu chỉ là hình vẽ thì ghi nhận không có văn bản nhận dạng được. Trang trắng và hình vẽ vẫn có thể là PDF hợp lệ, không tự gọi là lỗi định dạng.
+
+F.3 Trích xuất để dựng bố cục
+Dùng `page.get_text("dict")` thay vì `"text"`. `"dict"` trả về block → line → span kèm
+`bbox`, `size` (cỡ chữ), `flags` (đậm/nghiêng), `font`. Đây là lợi thế lớn so với OCR:
+có cỡ chữ thật nên phát hiện tiêu đề chính xác hơn nhiều so với suy đoán từ chiều cao hộp.
+Ánh xạ `size` sang cỡ chữ Word (pt) theo tỉ lệ với trung vị cỡ chữ thân bài của trang.
+
+F.4 Lưu ý
+- `page.get_text` trả tọa độ theo hệ của trang; phải kiểm tra `page.rotation` và
+  `page.rect` trước khi dùng, nếu không bố cục sẽ bị xoay sai.
+- Không trộn kết quả trích xuất trực tiếp với kết quả OCR trong cùng một phép đo chỉ số
+  (đã nêu trong kế hoạch chính — giữ nguyên).
+
+G. CHUYỂN ĐỔI WORD/EXCEL
+
+G.1 Word → PDF qua LibreOffice
+- Lệnh: `soffice --headless --norestore --convert-to pdf --outdir <dir> <file>`
+- Cô lập profile: `-env:UserInstallation=file:///<thư mục tạm riêng cho tác vụ>`.
+  Không dùng chung profile giữa các tác vụ song song; LibreOffice khóa profile và tác vụ
+  thứ hai sẽ thất bại im lặng.
+- Mã thoát 0 KHÔNG đủ để kết luận thành công. Phải kiểm tra: file đích tồn tại, kích thước
+  > 0, mở được bằng bộ đọc PDF và số trang > 0. Kiểm tra chữ trên trang có chữ theo nguồn, kết hợp kiểm tra hình ảnh; trang đầu chỉ có ảnh hoặc trang trắng không phải lỗi chuyển đổi.
+- Đặt thời gian chờ (ví dụ 120 giây) và kill tiến trình khi hết hạn, kèm dọn thư mục tạm.
+
+G.2 Kiểm tra font — nguồn lỗi âm thầm lớn nhất
+LibreOffice thay thế font thiếu mà không báo lỗi, làm lệch bố cục và có thể mất dấu tiếng Việt
+nếu font thay thế thiếu khối Latin Extended Additional.
+Cách kiểm tra đầu ra: lấy font PDF và font nguồn bao gồm style kế thừa, theme và định dạng trực tiếp; run.font.name có thể là None. Chuẩn hóa tên font nhúng/subset trước khi đối chiếu. Khác tên chỉ là dấu hiệu cần kiểm tra, không đủ kết luận thay thế. Kiểm tra hiển thị dấu tiếng Việt và phân trang trên mẫu thực. Script môi trường kiểm tra font tài liệu mục tiêu thực sự cần; không bắt buộc cài đủ Times New Roman, Arial, Calibri, Cambria, Tahoma cho mọi tài liệu.
+
+G.3 Excel → PDF
+- `openpyxl` đặt được `ws.print_area`, `ws.page_setup.orientation`,
+  `ws.page_setup.fitToWidth`, `ws.sheet_properties.pageSetUpPr.fitToPage`. Nhưng việc kết xuất
+  thực tế do LibreOffice thực hiện; phải kiểm tra kết quả bằng mắt hoặc bằng số trang.
+- Bảng rộng: đặt `fitToWidth = 1` và `orientation = landscape` trước khi kết xuất; nếu vẫn
+  tràn, chia trang theo chiều ngang và thông báo cho người dùng biết đã áp dụng thiết lập gì.
+- Ẩn sheet: chỉ kết xuất sheet được chọn hoặc sheet hiển thị; phải kiểm tra
+  `ws.sheet_state == "visible"`.
+
+G.4 Excel → Word
+- Đọc `openpyxl.load_workbook(path, data_only=True)` để lấy giá trị đã tính sẵn.
+  Nếu trả về `None` trong khi định dạng ô cho thấy công thức (`cell.data_type == "f"` khi
+  đọc bằng `data_only=False`), nghĩa là file chưa được tính và lưu kết quả.
+  Khi đó: tính lại bằng LibreOffice (mở và lưu lại) hoặc thông báo rõ cho người dùng.
+  Tuyệt đối không hiển thị chuỗi công thức như thể là giá trị.
+- Ô gộp: đọc ws.merged_cells.ranges, lưu rowspan/colspan trong IR; khi tạo DOCX dùng API cell.merge(other_cell), không truyền rowspan/colspan như tham số Word. Xử lý rõ vùng chọn cắt ngang ô gộp: mở rộng sau xác nhận hoặc báo chưa hỗ trợ.
+- Định dạng số/ngày: đọc `cell.number_format` và áp dụng định dạng tương ứng cho ô Word
+  (số thập phân, phần trăm, ngày theo `dd/mm/yyyy`). Không in giá trị thô của `datetime`.
+- Chọn vùng dữ liệu: nhận `A1:D20` hoặc tên bảng; luôn kiểm tra vùng nằm trong
+  giới hạn hàng/cột hợp lệ của Excel và giới hạn tài nguyên. ws.dimensions là vùng đã dùng được ghi nhận, có thể không chính xác do định dạng/dữ liệu cũ; không dùng làm điều kiện duy nhất để từ chối vùng hợp lệ. Thông báo vùng rỗng và xác minh tên bảng tồn tại.
+
+H. CHỈ SỐ VÀ CÁCH ĐO — CHI TIẾT
+
+H.1 Quy tắc chuẩn hóa (phải công bố trước khi đo)
+Áp dụng cho cả chuỗi chuẩn và chuỗi nhận dạng, theo đúng thứ tự:
+1. Chuẩn hóa Unicode NFC.
+2. Thay mọi loại khoảng trắng (NBSP, tab, xuống dòng) bằng một dấu cách đơn.
+3. Cắt khoảng trắng đầu/cuối.
+4. Giữ nguyên dấu câu và chữ hoa/thường — không hạ chữ, không bỏ dấu câu.
+5. Không xóa ký tự lạ trước khi đếm; mọi ký tự lạ đều tính là lỗi.
+Ghi rõ trong báo cáo rằng đã dùng đúng quy tắc này; nếu thay đổi, phải chạy lại toàn bộ.
+
+H.2 Chỉ số chữ
+- CER = (S + D + I) / N, với N là số ký tự chuẩn. Có thể > 100%.
+- WER = (S + D + I) / số từ chuẩn. Với tiếng Việt, WER nhạy với việc tách âm tiết nên phải
+  nêu rõ đơn vị "từ" ở đây là âm tiết cách nhau bởi khoảng trắng.
+- Tỷ lệ lỗi dấu riêng: đếm số âm tiết sai dấu / tổng số âm tiết có dấu. Chỉ số này tách bạch
+  "sai chữ" và "sai dấu" — hữu ích khi so sánh các bộ dữ liệu ngôn ngữ khác nhau.
+- Khoảng tin cậy: báo số tài liệu và trang theo nhóm; 40–60 trang là bộ khởi đầu, không tự bảo đảm đủ đại diện. Có thể dùng bootstrap 1.000 lần theo tài liệu nguồn để giữ phụ thuộc giữa các trang; chỉ lấy mẫu theo trang khi thiết kế dữ liệu cho phép coi trang độc lập. Công bố cách gộp CER (tổng lỗi/tổng ký tự hay trung bình trang) và seed. Báo cáo khoảng tin cậy 95%, ví dụ minh họa, không phải kết quả đã đo:
+  "CER = 4.2% [3.6–5.1]".
+
+H.3 Chỉ số bảng (tách nội dung khỏi cấu trúc)
+- Đúng số hàng/cột: so khớp chính xác, tính theo tỷ lệ bảng đúng.
+- Độ chính xác ô: tỷ lệ ô có nội dung (sau chuẩn hóa) trùng khớp với ô chuẩn.
+- Điểm cấu trúc: tỷ lệ ô có đúng vị trí (hàng, cột) — phát hiện trường hợp nội dung đúng
+  nhưng bị đặt lệch ô.
+- Khả năng chỉnh sửa: kiểm tra thủ công, ghi nhận bảng có sửa được từng ô trong Word hay không.
+- CER nội dung từng ô vẫn dùng được sau khi căn chỉnh ô với bảng chuẩn; không dùng CER đơn lẻ để thay thế đánh giá cấu trúc. Công bố cách xử lý ô thiếu/thừa, ô gộp và bảng không nhận dạng được.
+
+H.4 Chỉ số thứ tự đọc
+- Tỷ lệ block đúng vị trí trong dãy thứ tự đọc chuẩn.
+- Số cặp block bị đảo thứ tự so với chuẩn (đếm nghịch thế) — một block bị đặt sai chỗ làm
+  đảo nhiều cặp, nên chỉ số này phản ánh mức độ nghiêm trọng tốt hơn.
+
+H.5 Chỉ số vận hành
+- Thời gian xử lý mỗi trang (giây/trang), báo cáo trung vị và phân vị 90 vì phân bố lệch.
+- Bộ nhớ đỉnh (peak RSS) khi xử lý tài liệu nhiều trang.
+- Tỷ lệ tác vụ thành công theo từng nhóm tài liệu (scan sạch / scan nghiêng / PDF có chữ /
+  hỗn hợp / bảng).
+- Luôn báo cáo kèm cấu hình máy: CPU, RAM, phiên bản Tesseract, bộ dữ liệu ngôn ngữ,
+  phiên bản LibreOffice.
+
+I. KIỂM THỬ PHẦN MỀM (ngoài kiểm thử chất lượng đầu ra)
+
+I.1 Kiểm thử đơn vị cho các mô-đun thuần logic
+Các phần không phụ thuộc ảnh nên có test tự động (pytest):
+- Bộ gom dòng/đoạn: input là danh sách hộp bao giả lập, output là cấu trúc dòng/đoạn mong đợi.
+- Bộ dựng IR từ TSV: dùng một file TSV nhỏ cố định, so khớp JSON kết quả.
+- Quy tắc chuẩn hóa văn bản: chuỗi có dấu rời, NBSP, tab → chuỗi chuẩn.
+- Bộ sửa dấu: từ đúng không bị đổi, từ sai được đổi, từ chứa số bị bỏ qua.
+- Bộ dựng Word: IR tối thiểu → file DOCX mở được, có đúng số đoạn và bảng (dùng python-docx
+  đọc lại để kiểm tra, không so sánh nhị phân).
+- Chọn vùng Excel, ánh xạ ô gộp.
+
+I.2 Kiểm thử tích hợp
+- Mỗi tác vụ chạy trên file mẫu nhỏ, kiểm tra file kết quả tồn tại và mở được.
+- Kiểm thử tác vụ lỗi cố ý: file hỏng, file rỗng, file sai đuôi, PDF có mật khẩu,
+  file vượt giới hạn trang. Kỳ vọng: không crash tiến trình chính, trả thông báo lỗi rõ.
+
+I.3 File vàng (golden files)
+Giữ một bộ nhỏ IR và DOCX kết quả đã kiểm tra tay. Khi sửa bộ dựng Word, chạy lại và so
+sánh — phát hiện hồi quy ngay thay vì phát hiện lúc demo.
+
+J. AN TOÀN VÀ GIỚI HẠN TÀI NGUYÊN
+
+J.1 Đường dẫn và tên file
+- Không dùng tên file người dùng làm đường dẫn. Sinh `task_id` (UUID) làm tên thư mục,
+  lưu tên gốc chỉ để hiển thị và gắn vào tên file tải xuống.
+- Sau khi ghép đường dẫn, chuẩn hóa bằng `os.path.realpath` và kiểm tra kết quả vẫn nằm
+  trong thư mục tác vụ; nếu không, từ chối.
+- Kiểm tra loại file thực tế bằng chữ ký byte đầu (`PK\x03\x04` cho DOCX/XLSX, `%PDF` cho PDF,
+  `\x89PNG`, `\xff\xd8\xff` cho JPEG), không tin phần mở rộng.
+  Magic bytes chỉ là kiểm tra sơ bộ. Với DOCX/XLSX, phải kiểm tra cấu trúc ZIP, [Content_Types].xml, relationships và thành phần word/document.xml hoặc xl/workbook.xml để xác định loại; với PDF/ảnh phải mở bằng parser/decoder và kiểm tra lỗi, kích thước thực tế.
+
+J.2 Bom nén và file độc hại
+- DOCX/XLSX là file ZIP. Trước khi mở, kiểm tra tổng kích thước sau giải nén và tỷ lệ nén;
+  từ chối nếu vượt ngưỡng (ví dụ tổng > 500 MB hoặc tỷ lệ > 100:1).
+- PDF/ảnh: kiểm tra số trang và kích thước pixel của ảnh nhúng trước khi raster hóa;
+  ảnh có cạnh > 20.000 px là dấu hiệu bất thường.
+- Cấu hình profile LibreOffice vô hiệu hóa thực thi macro theo cơ chế chính thức của phiên bản dùng; xác minh bằng ca kiểm thử, không tự đặt tên khóa registry hoặc giả định có giá trị cấu hình "không bao giờ chạy". --invisible/--headless không phải chính sách macro. Bản đầu từ chối gói macro-enabled; kiểm soát cập nhật liên kết ngoài và tài nguyên từ xa để tránh truy cập ngoài ý muốn khi chuyển đổi.
+
+J.3 Giới hạn thực thi
+- Mỗi tác vụ con (LibreOffice, Tesseract) chạy qua `subprocess` với danh sách đối số,
+  có timeout, có kill, có đọc stderr để ghi nhật ký.
+- Giới hạn tài nguyên trước khi xử lý: số trang tối đa, kích thước file tối đa, tổng pixel
+  tối đa. Từ chối ngay ở bước kiểm tra, không để tác vụ chạy rồi mới hết bộ nhớ.
+- Dọn thư mục tác vụ sau thời gian lưu quy định; dọn cả thư mục LibreOffice tạm.
+
+J.4 Lỗi hiển thị cho người dùng
+Phân loại lỗi thành nhóm và mỗi nhóm có thông điệp riêng, không đưa stack trace ra giao diện:
+- File không hợp lệ / hỏng / sai định dạng thật.
+- File được bảo vệ bằng mật khẩu.
+- Vượt giới hạn (kích thước, số trang).
+- Không nhận dạng được nội dung (ảnh quá mờ, PDF không có chữ và không có ảnh).
+- Lỗi công cụ hệ thống (thiếu Tesseract, thiếu LibreOffice, thiếu dữ liệu ngôn ngữ).
+- Hết thời gian xử lý.
+Nhật ký kỹ thuật đầy đủ ghi ra file trong thư mục tác vụ, giao diện chỉ hiển thị mã lỗi
+và hướng dẫn ngắn.
+
+K. ĐÓNG GÓI MÔI TRƯỜNG
+
+- Khóa phiên bản thư viện Python trong `requirements.txt` (không dùng dải `>=`).
+- Ghi rõ bước cài Tesseract cho Windows, đường dẫn `TESSDATA_PREFIX`, tên bộ dữ liệu
+  ngôn ngữ và nơi tải (`vie.traineddata`, `eng.traineddata`, `osd.traineddata`).
+- Ghi rõ đường dẫn `soffice.com` và lưu ý dùng bản `.com` cho tác vụ console trên Windows.
+- Script kiểm tra môi trường (`check_env.py`): phiên bản Python, sự tồn tại của Tesseract và
+  bộ dữ liệu `vie`, LibreOffice, các font có dấu tiếng Việt, quyền ghi thư mục tạm.
+  Chạy script này trước khi demo để tránh lỗi phát sinh tại chỗ.
+
+L. RỦI RO KỸ THUẬT VÀ ĐƯỜNG LÙI
+
+1. Tesseract nhận dạng tiếng Việt kém (đặc biệt dấu thanh) trên dữ liệu thực tế.
+   Đường lùi: IR tách rời engine nên có thể thay bằng VietOCR hoặc PaddleOCR mà không đổi
+   phần sau. Đo song song trên cùng bộ mẫu trước khi chốt.
+2. Không tái tạo được bảng.
+   Đường lùi: xuất văn bản tuần tự có phân tách tab và cảnh báo rõ; đây chỉ là nỗ lực giữ nội dung OCR đã lấy được, không bảo đảm không mất chữ. Nếu bảng thuộc phạm vi hỗ trợ mà không dựng được, ghi nhận ca chưa đạt.
+3. LibreOffice không cài được hoặc kết xuất sai font.
+   Đường lùi: kiểm tra font/profile và môi trường, sửa cấu hình hoặc chọn bộ kết xuất thay thế. Ghi nhận "chưa đạt" cho đến khi chức năng hoạt động và qua kiểm thử; không coi ghi chú giới hạn là hoàn thành chức năng trong phạm vi.
+4. PDF có lớp chữ nhưng font CID hỏng.
+   Đường lùi: chuyển sang OCR, ghi rõ đây không phải scan.
+5. Bố cục nhiều cột.
+   Đường lùi: phát hiện và cảnh báo, không âm thầm xuất sai thứ tự.
+
+M. ĐỊNH NGHĨA HOÀN THÀNH CHO TỪNG MÔ-ĐUN
+
+Mỗi mô-đun chỉ được coi là xong khi có đủ:
+1. Chạy được trên ít nhất 3 mẫu thuộc nhóm mục tiêu, không phải mẫu tự chọn dễ nhất.
+2. Có ca lỗi được xử lý và có thông báo rõ ràng.
+3. Có đầu ra trung gian (IR hoặc ảnh) để chẩn đoán khi sai.
+4. Có kết quả kiểm chứng theo tiêu chí mô-đun; mô-đun OCR/bố cục/bảng phải có chỉ số đo trên bộ chuẩn. "Chưa đo" là trạng thái chưa hoàn thành nghiệm thu, không phải điều kiện thay thế.
+5. Có ghi chú giới hạn đã biết, viết cùng lúc với mã, không viết lại lúc làm báo cáo.
+
+Nguyên tắc chung: mọi tuyên bố trong báo cáo phải truy được về một lần chạy cụ thể trên
+một phiên bản cụ thể, với cấu hình đã ghi lại.
+
+N. PHẠM VI VÀ TIÊU CHÍ NGHIỆM THU THỐNG NHẤT
+
+Phần này xác định phạm vi bắt buộc và cách hiểu các quy tắc kỹ thuật toàn tài liệu. Không bỏ chức năng do thời gian. Giới hạn đầu vào công bố là giới hạn sản phẩm; thuật toán và ngưỡng phát hiện là giả thuyết cần kiểm chứng, không phải bảo đảm độ chính xác.
+
+N.1 Chức năng bắt buộc
+
+1. Ảnh PNG/JPEG và PDF scan → DOCX: nhận dạng văn bản in tiếng Việt, hỗ trợ tiếng Anh xen kẽ; phục hồi đoạn, thứ tự đọc một cột, ngắt trang hợp lý và bảng có đường kẻ trong phạm vi. Văn bản và ô bảng phải chỉnh sửa được. Vùng hình ảnh được giữ như ảnh khi phát hiện được; không yêu cầu OCR chữ bên trong sơ đồ hoặc giữ hình vẽ vector có thể chỉnh sửa.
+2. PDF có chữ hoặc PDF hỗn hợp → DOCX: đánh giá từng trang/vùng, ưu tiên chữ có chất lượng tốt; OCR vùng cần thiết; tránh nhân đôi chữ khi có cả ảnh scan và lớp OCR. Lưu nguồn text_layer/ocr cho kết quả và lý do chọn luồng.
+3. DOCX → PDF: giữ nội dung, bảng và ảnh; kiểm tra font, bố cục, số trang so với nguồn được hiển thị bởi môi trường tham chiếu đã ghi nhận. Khác biệt phân trang phải được đánh giá, không hứa giống tuyệt đối mọi engine.
+4. XLSX → PDF: chọn sheet và vùng in; lựa chọn khổ giấy, hướng và tỷ lệ phù hợp. Kết quả không xuất nhầm sheet, không mất hàng/cột trong vùng chọn. Bản nguồn không bị thay đổi.
+5. XLSX → DOCX: chọn sheet/vùng, chuyển dữ liệu thành bảng Word với kiểu số/ngày cơ bản và ô gộp chữ nhật có thể ánh xạ. Không coi công thức là giá trị; phát hiện kết quả tính thiếu hoặc có nguy cơ cũ. Không cam kết engine tính lại hỗ trợ mọi công thức Excel. Biểu đồ, macro, pivot và đối tượng nhúng không thuộc chuyển đổi bảng cơ sở; phải cảnh báo nếu bị lược bỏ.
+6. Giao diện: tải file, lựa chọn hợp lệ theo đầu vào, trạng thái, tải kết quả, cảnh báo và thông báo lỗi. Hỗ trợ tên tiếng Việt; xử lý dữ liệu cục bộ; thư mục từng tác vụ và cơ chế dọn dẹp rõ ràng.
+
+N.2 Độ khó tài liệu trong phạm vi
+
+- Văn bản in một cột, không phải chữ viết tay. Có mẫu scan rõ, nghiêng, nhiễu ở nhiều mức để xác định giới hạn thực nghiệm; không bảo đảm nhận dạng được ảnh không còn đủ chi tiết.
+- Bảng cơ sở có đường kẻ bao và ranh giới đủ rõ, 2–8 cột và 2–30 hàng mỗi bảng trên trang, cho phép độ rộng cột khác nhau. Bản đầu có thể không hỗ trợ ô gộp; chỉ công bố hỗ trợ gộp một chiều khi đã có kiểm thử đạt. Bảng tiếp nối qua trang cần được nhận diện là bảng theo từng trang, chưa cam kết hợp nhất thành một bảng xuyên trang.
+- Nhiều cột, bảng không viền, ô gộp phức tạp, công thức toán cần chỉnh sửa, chữ viết tay và khôi phục mọi font/định dạng là hướng mở rộng. Không bỏ nội dung im lặng; phát hiện không chắc chắn phải có cảnh báo phù hợp, không cam kết bộ cảnh báo phát hiện mọi trường hợp.
+- Header/footer chỉ loại khỏi nội dung khi đủ bằng chứng, có thể hoàn tác và vẫn giữ trong IR. Tài liệu một trang hoặc vài trang không đủ để kết luận bằng tỷ lệ lặp; mặc định giữ nội dung nếu không chắc chắn.
+- Cho phép chế độ ưu tiên nội dung và giữ bố cục cơ bản. Không dùng ảnh toàn trang làm bằng chứng đã chuyển thành Word có thể chỉnh sửa.
+
+N.3 Hợp đồng kỹ thuật bắt buộc
+
+- IR có phiên bản schema, hệ tọa độ rõ, phép biến đổi hình học, nguồn chữ, cấu hình và engine. Chuẩn hóa Unicode có truy vết; tự sửa nội dung tách khỏi nhận dạng và mặc định tắt.
+- Adapter OCR phải đáp ứng cùng hợp đồng về chữ và tọa độ; engine chỉ nhận dạng dòng phải ghép thêm detector, không thay thế trực tiếp bằng tên thư viện.
+- Phân luồng theo chất lượng nội dung, không theo số ký tự đơn lẻ. Có xử lý trang trắng, ảnh, chữ vẽ vector, lớp chữ lỗi và PDF hỗn hợp.
+- Kết quả một phần phải được đánh dấu partial cùng các trang/vùng lỗi; không báo thành công đầy đủ nếu có trang bị bỏ. Mỗi kết quả lưu được mã tác vụ, phiên bản và cấu hình để tái hiện.
+- 300 dpi là điểm xuất phát cho PDF, sau đó khảo sát ít nhất một mức thấp hơn/cao hơn trên tập điều chỉnh. Với ảnh chụp, ghi rõ DPI không biết hoặc giả định; không coi đặt metadata là tăng chất lượng ảnh.
+- Kiểm tra file bằng parser và cấu trúc gói, không chỉ đuôi hoặc magic bytes. Giới hạn pixel, trang và dung lượng dựa trên đo tài nguyên; giá trị cụ thể là cấu hình công bố khi nghiệm thu.
+- Retention cấu hình rõ, mặc định đề xuất 24 giờ sau khi tác vụ kết thúc; có thao tác xóa sớm và dọn lúc khởi động. Bản debug lưu IR/ảnh trung gian; bản sử dụng thông thường có thể tắt lưu ảnh trung gian hoặc xóa cùng tác vụ. Không lưu vô hạn dữ liệu chẩn đoán trái chính sách xóa.
+- Timeout phải dọn cây tiến trình liên quan trên Windows và giải phóng file lock; không chỉ kill một tiến trình cha rồi giả định công cụ con đã dừng.
+
+N.4 Đánh giá và điều kiện hoàn thành
+
+- Bộ 40–60 trang là điểm khởi đầu. Bổ sung theo các kiểu tài liệu và mức chất lượng; báo số tài liệu độc lập, số trang và số bảng. Tách theo tài liệu nguồn; không dùng nhãn kiểm thử để xây từ điển hoặc chỉnh ngưỡng.
+- CER, WER/tỷ lệ lỗi token theo khoảng trắng, chỉ số bảng, thứ tự đọc, thời gian và tài nguyên được đo riêng. Lỗi dấu cần định nghĩa bằng căn chỉnh token, phân biệt thay dấu với thay chữ, không chỉ đếm mọi âm tiết sai là lỗi dấu.
+- So sánh cấu hình cơ sở, tiền xử lý và hậu xử lý riêng; đối chiếu engine ứng viên với cùng dữ liệu và cùng nhiệm vụ. Dùng tập điều chỉnh để lựa chọn, bộ kiểm thử cuối để báo cáo.
+- Thứ tự đọc cần có cách ghép block dự đoán với block chuẩn khi bị tách/gộp; không đếm vị trí đơn thuần khi hai danh sách khác số phần tử.
+- Nghiệm thu chức năng yêu cầu toàn bộ ca bắt buộc đã chạy, đầu ra mở/đọc/sửa được đúng yêu cầu và lỗi có thông báo. Chất lượng OCR/bảng phải có ngưỡng mục tiêu được chốt sau khảo sát trên tập điều chỉnh, trước khi chạy kiểm thử cuối; chưa đạt ngưỡng là chưa nghiệm thu, không thay bằng ghi chú "đã thử".
+- Đọc lại DOCX để kiểm tra cấu trúc, đồng thời mở/kết xuất và xem trang để phát hiện bảng tràn, chữ chồng, mất ảnh và lỗi font. Kiểm tra cấu trúc đơn lẻ không chứng minh bố cục đạt.
+- Các giá trị mẫu về thời gian chờ, tỷ lệ nhận dạng và ngưỡng phát hiện trong phụ lục chưa phải kết quả benchmark hoặc cam kết chất lượng. Tài liệu này chuẩn hóa thiết kế; cần đối chiếu API và chạy thử trên phiên bản công cụ thực tế khi triển khai.

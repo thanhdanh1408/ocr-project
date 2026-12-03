@@ -1,0 +1,238 @@
+[
+  {
+    "index": 0,
+    "text": "HỒ SƠ KIỂM THỬ 1 — TRANG 1 Tài liệu số giúp việc tìm kiếm thông tin thuận tiện hơn. Mặt hàng Số lượng Sách 1 40 Sách 2 60",
+    "blocks": [
+      "HỒ SƠ KIỂM THỬ 1 — TRANG 1 Tài liệu số giúp việc tìm kiếm thông tin thuận tiện hơn.",
+      "Mặt hàng Số lượng Sách 1 40 Sách 2 60"
+    ],
+    "tables": [
+      {
+        "n_rows": 3,
+        "n_cols": 2,
+        "cells": [
+          {
+            "row": 0,
+            "col": 0,
+            "text": "Mặt hàng",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 0,
+            "col": 1,
+            "text": "Số lượng",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 0,
+            "text": "Sách 1",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 1,
+            "text": "40",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 0,
+            "text": "Sách 2",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 1,
+            "text": "60",
+            "rowspan": 1,
+            "colspan": 1
+          }
+        ]
+      }
+    ],
+    "expected_source": "ocr"
+  },
+  {
+    "index": 1,
+    "text": "HỒ SƠ KIỂM THỬ 1 — TRANG 2 Nhân viên kiểm tra nội dung trước khi lưu hồ sơ vào hệ thống. Mặt hàng Số lượng Sách 2 41 Sách 3 61",
+    "blocks": [
+      "HỒ SƠ KIỂM THỬ 1 — TRANG 2 Nhân viên kiểm tra nội dung trước khi lưu hồ sơ vào hệ thống.",
+      "Mặt hàng Số lượng Sách 2 41 Sách 3 61"
+    ],
+    "tables": [
+      {
+        "n_rows": 3,
+        "n_cols": 2,
+        "cells": [
+          {
+            "row": 0,
+            "col": 0,
+            "text": "Mặt hàng",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 0,
+            "col": 1,
+            "text": "Số lượng",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 0,
+            "text": "Sách 2",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 1,
+            "text": "41",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 0,
+            "text": "Sách 3",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 1,
+            "text": "61",
+            "rowspan": 1,
+            "colspan": 1
+          }
+        ]
+      }
+    ],
+    "expected_source": "ocr"
+  },
+  {
+    "index": 2,
+    "text": "HỒ SƠ KIỂM THỬ 1 — TRANG 3 Tiếng Việt có nhiều dấu thanh cần được nhận dạng chính xác. Mặt hàng Số lượng Sách 3 42 Sách 4 62",
+    "blocks": [
+      "HỒ SƠ KIỂM THỬ 1 — TRANG 3 Tiếng Việt có nhiều dấu thanh cần được nhận dạng chính xác.",
+      "Mặt hàng Số lượng Sách 3 42 Sách 4 62"
+    ],
+    "tables": [
+      {
+        "n_rows": 3,
+        "n_cols": 2,
+        "cells": [
+          {
+            "row": 0,
+            "col": 0,
+            "text": "Mặt hàng",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 0,
+            "col": 1,
+            "text": "Số lượng",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 0,
+            "text": "Sách 3",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 1,
+            "text": "42",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 0,
+            "text": "Sách 4",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 1,
+            "text": "62",
+            "rowspan": 1,
+            "colspan": 1
+          }
+        ]
+      }
+    ],
+    "expected_source": "ocr"
+  },
+  {
+    "index": 3,
+    "text": "HỒ SƠ KIỂM THỬ 1 — TRANG 4 Bản scan rõ nét giúp giảm thời gian sửa lỗi sau chuyển đổi. Mặt hàng Số lượng Sách 4 43 Sách 5 63",
+    "blocks": [
+      "HỒ SƠ KIỂM THỬ 1 — TRANG 4 Bản scan rõ nét giúp giảm thời gian sửa lỗi sau chuyển đổi.",
+      "Mặt hàng Số lượng Sách 4 43 Sách 5 63"
+    ],
+    "tables": [
+      {
+        "n_rows": 3,
+        "n_cols": 2,
+        "cells": [
+          {
+            "row": 0,
+            "col": 0,
+            "text": "Mặt hàng",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 0,
+            "col": 1,
+            "text": "Số lượng",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 0,
+            "text": "Sách 4",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 1,
+            "col": 1,
+            "text": "43",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 0,
+            "text": "Sách 5",
+            "rowspan": 1,
+            "colspan": 1
+          },
+          {
+            "row": 2,
+            "col": 1,
+            "text": "63",
+            "rowspan": 1,
+            "colspan": 1
+          }
+        ]
+      }
+    ],
+    "expected_source": "ocr"
+  }
+]

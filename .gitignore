@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.pytest-tmp/
+runtime/
+tools/
+*.pyc
+artifacts/
+verification/
+.env
+.env.*
+!.env.example
+*.log
+.coverage
+htmlcov/

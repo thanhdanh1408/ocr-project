@@ -1,0 +1,60 @@
+{
+  "manifest_sha256": "3bd480c0429f66e22c188a8f85fbb35779fd7fb11e3ab4b6cd9120ea68b3e30b",
+  "code_sha256": "a84d8f05587b385ed4448564b434d9bff64577b1dcddd9c8466b2b84c23d4936",
+  "evaluation_sha256": "598f02445990ea260e6fa26e7e2747a64bf39af9bd6500402073c7283940ac61",
+  "metrics_sha256": "98ea7259dc61a055bf2d6a4751595449bb09fffce1d877006572f03cbe79a71b",
+  "assets_sha256": {
+    "clean-1.pdf": "3621f00cba5e424a5aaa957809f1880e92e3c9dbafe94a26bf2df8afd96e0336",
+    "clean-1.truth.json": "23fad8f24075bee3171011a7ff7714adcee55cda035bd6489d6ac111933b3365",
+    "clean-2.pdf": "8a730cbe3652c6ebf4ce85eec5fc69f04600e5369d0520e3f4914926e7e35832",
+    "clean-2.truth.json": "81c03bc0e36076281ad932f0b2ff1dad7ad382e937462d188cb4ac4e7dd64f30",
+    "clean-3.pdf": "a84752482e53265bbafda6be89eaa2282e7d3270c1c20f839e210324801e3e40",
+    "clean-3.truth.json": "1421b436dd19df9ccaf70fed9bb6b07a25b8c96e52d8a03861d8c6c199504005",
+    "degraded-1.pdf": "cb02466cd07423fc1281d905820d1df5d70c2a3571d685222d541071c295f551",
+    "degraded-1.truth.json": "23fad8f24075bee3171011a7ff7714adcee55cda035bd6489d6ac111933b3365",
+    "degraded-2.pdf": "19c87b31ed0c1336fba5430c9f0f706bb10e599398619432ac23545d3deab5c6",
+    "degraded-2.truth.json": "81c03bc0e36076281ad932f0b2ff1dad7ad382e937462d188cb4ac4e7dd64f30",
+    "degraded-3.pdf": "b951966709c82d585effa82b3f39b04615e0b025f0076ed021fc16aeed919f12",
+    "degraded-3.truth.json": "1421b436dd19df9ccaf70fed9bb6b07a25b8c96e52d8a03861d8c6c199504005",
+    "tables-1.pdf": "afd7deceeb742fb7ed31a74948afbf52009ad0a6f89ccf11a3c083d227151869",
+    "tables-1.truth.json": "c9b755cea9faf031954dcbdfe0ae3a0d13fe9c88718c4e3553d80e0ab81fa939",
+    "tables-2.pdf": "41b56c2cd0a6d726f37535b4f507ad1c78ff390764074e4db71ec5685797212f",
+    "tables-2.truth.json": "febffaebf656640f86b91a29f274ff55fb2aadf3fb9e29bffb7b1824eca991fe",
+    "tables-3.pdf": "431f5555d88f8ae41a296cb49d3fec119b126d305b36774781469b7d440fa968",
+    "tables-3.truth.json": "ae1e55cbfd4c00fd855b82bdfb1f9117f1290459978b8d60f79deae3a20c51dd",
+    "mixed-1.pdf": "7dd2b7670d742e01537db8b7e881bfe58b8976f0ea117aa3ee6d251d6328671c",
+    "mixed-1.truth.json": "9c048c41335e0c173e34aef7333c8e09654fabe53e2a4f8ee8f3233e5c4ddd4b",
+    "mixed-2.pdf": "4a35d7d00b927719acc7f3f8c9a1d970d100f53874195a27efbee52864766781",
+    "mixed-2.truth.json": "93116604ebc81eb799e1ee4b41f5d345c34e158d7acfca5c918f15af70eb9795",
+    "mixed-3.pdf": "c1aae7157be1670d2bf2ac21af3cfeac701d6effd24c0293d51501d452c2e4b7",
+    "mixed-3.truth.json": "d4b0771b198d7467264d9644cf00303690c11994c0d8ef369621f41c8615744c"
+  },
+  "tools": {
+    "app": "0.1.0",
+    "pymupdf": "2.2",
+    "python-docx": "1.2.0",
+    "openpyxl": "3.1.5",
+    "opencv-python-headless": "5.1.0.95",
+    "pillow": "13.0.0",
+    "tesseract": "tesseract 5.5.5",
+    "libreoffice": "LibreOffice 26.8.3.1 861effc5289d539f15c4c18d1ba8579ffd78728b",
+    "language_data": {
+      "eng.traineddata": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "osd.traineddata": "9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff",
+      "vie.traineddata": "79df64caf7bcfb2a27df5042ecb6121e196eada34da774956995747636d5bfa1"
+    }
+  },
+  "dpi": 300,
+  "options": {},
+  "created_at": "2026-12-03T01:44:26.135315+00:00",
+  "version": "synthetic-v1",
+  "selection_evidence": "artifacts/tune-current-baseline/evaluation.json; artifacts/tune-current-deskew/evaluation.json",
+  "scope": "Synthetic development gate; not real-world acceptance",
+  "thresholds": {
+    "max_ocr_cer": 0.03,
+    "max_text_layer_cer": 0.001,
+    "min_table_shape_accuracy": 1.0,
+    "min_table_cell_content_accuracy": 0.9
+  },
+  "threshold_rationale": "Before final: tune OCR CER 1.395%, table shapes 100%, mean page cell exact-match 95.83%; require OCR <=3%, text layer <=0.1%, shapes 100%, cells >=90%, complete pages/routing and no missing or inverted reference blocks."
+}

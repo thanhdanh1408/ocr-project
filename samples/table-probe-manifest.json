@@ -1,0 +1,1 @@
+{"license": "CC0-1.0 synthetic original text and geometric fixtures", "synthetic": true, "limitations": "Generated pages are not a real-world acceptance corpus. Independent source documents share generator templates.", "documents": [{"source_id": "tables-2", "file": "tables-2.pdf", "truth": "tables-2.truth.json", "group": "tables", "split": "tune", "pages": 4}]}

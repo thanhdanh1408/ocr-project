@@ -1,0 +1,178 @@
+import asyncio
+import json
+import logging
+import uuid
+from typing import Literal
+from contextlib import asynccontextmanager
+from pathlib import Path
+from urllib.parse import urlparse
+from fastapi import FastAPI, Request, UploadFile, File, HTTPException
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict
+from starlette.concurrency import run_in_threadpool
+from .config import ROOT, Settings
+from .errors import ConversionError
+from .jobs import Jobs, write_json
+from .validation import validate
+
+
+@asynccontextmanager
+async def lifespan(app):
+    manager = Jobs()
+    app.state.jobs = manager
+    async def clean():
+        while True:
+            await asyncio.sleep(60)
+            await run_in_threadpool(manager.cleanup)
+    task = asyncio.create_task(clean())
+    yield
+    task.cancel()
+    await run_in_threadpool(manager.close)
+
+
+app = FastAPI(title="OCR · Chuyển đổi tài liệu", lifespan=lifespan)
+
+
+@app.exception_handler(ConversionError)
+async def error_handler(request, error):
+    return JSONResponse({"code": error.code, "message": error.message}, status_code=404 if error.code == "NOT_FOUND" else 400)
+
+
+class BodyTooLarge(Exception):
+    pass
+
+
+class LocalLimits:
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        headers = dict(scope.get("headers", []))
+        origin = headers.get(b"origin", b"").decode()
+        host = headers.get(b"host", b"").decode().split(":")[0]
+        if host not in ("127.0.0.1", "localhost", "testserver") or (origin and urlparse(origin).netloc != headers.get(b"host", b"").decode()):
+            return await JSONResponse({"message": "Chỉ cho phép truy cập ứng dụng cục bộ cùng nguồn."}, 403)(scope, receive, send)
+        limit = Settings.load().max_bytes + 1024 * 1024
+        count = 0
+        async def bounded_receive():
+            nonlocal count
+            message = await receive()
+            count += len(message.get("body", b""))
+            if count > limit:
+                raise BodyTooLarge()
+            return message
+        try:
+            length = int(headers.get(b"content-length", b"0"))
+            if length > limit:
+                raise BodyTooLarge()
+            await self.app(scope, bounded_receive, send)
+        except BodyTooLarge:
+            await JSONResponse({"code": "LIMIT", "message": "File vượt giới hạn dung lượng."}, 413)(scope, receive, send)
+
+
+app.add_middleware(LocalLimits)
+
+
+class Options(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    mode: str
+    layout: Literal['preserve', 'flow'] = 'preserve'
+    language: str = "vie+eng"
+    psm: int = 3
+    sheet: str | None = None
+    range: str | None = None
+    orientation_paper: str = "landscape"
+    paper: str = "A4"
+    recalculate: bool = False
+    orientation: bool = True
+    deskew: bool = False
+    perspective: bool = False
+    clahe: bool = False
+    denoise: bool = False
+    binarize: bool = False
+
+
+@app.get("/api/config")
+def configuration(request: Request):
+    settings = request.app.state.jobs.settings
+    from dataclasses import asdict
+    return asdict(settings)
+
+
+@app.post("/api/jobs")
+async def upload(request: Request, file: UploadFile = File(...)):
+    manager = request.app.state.jobs
+    directory, job = manager.create(file.filename or "")
+    try:
+        source = directory / job["source"]
+        size = 0
+        with source.open("wb") as output:
+            while chunk := await file.read(1024 * 1024):
+                size += len(chunk)
+                if size > manager.settings.max_bytes:
+                    raise ConversionError("LIMIT", "File vượt giới hạn dung lượng.")
+                output.write(chunk)
+        # Inspect in isolated worker as well: untrusted parsers do not run inside API process.
+        from .process import run
+        import sys
+        await run_in_threadpool(run, [sys.executable, "-m", "ocr_app.inspect_file", str(directory)], manager.settings.process_timeout, ROOT)
+        result = json.loads((directory / "inspection.json").read_text(encoding="utf-8"))
+        if "code" in result:
+            raise ConversionError(result["code"], result["message"])
+        job["info"] = result
+        write_json(directory / "job.json", job)
+        return manager.status(directory.name)
+    except Exception:
+        manager.delete(directory.name)
+        raise
+    finally:
+        await file.close()
+
+
+@app.post("/api/jobs/{task_id}/start")
+def start(task_id: str, options: Options, request: Request):
+    return request.app.state.jobs.start(task_id, options.model_dump())
+
+
+@app.get("/api/jobs/{task_id}")
+def status(task_id: str, request: Request):
+    return request.app.state.jobs.status(task_id)
+
+
+@app.get("/api/jobs")
+def listing(request: Request):
+    manager = request.app.state.jobs
+    with manager.lock:
+        jobs = [manager.status(p.parent.name) for p in manager.base.glob("*/job.json")]
+    return sorted(jobs, key=lambda j: j["created_at"], reverse=True)[:100]
+
+
+@app.get("/api/jobs/{task_id}/download")
+def download(task_id: str, request: Request):
+    manager = request.app.state.jobs
+    result = manager.status(task_id)
+    if result["status"] not in ("succeeded", "partial"):
+        raise ConversionError("STATE", "Chưa có kết quả tải xuống.")
+    name = result.get("output", "")
+    if name not in ("result.docx", "result.pdf"):
+        raise ConversionError("STATE", "Kết quả không hợp lệ.")
+    path = manager.directory(task_id) / name
+    filename = Path(result["name"]).stem + ("_mot-phan" if result["status"] == "partial" else "_chuyen-doi") + path.suffix
+    return FileResponse(path, filename=filename)
+
+
+@app.delete("/api/jobs/{task_id}")
+def delete(task_id: str, request: Request):
+    request.app.state.jobs.delete(task_id)
+    return {"deleted": True}
+
+
+app.mount("/static", StaticFiles(directory=ROOT / "ocr_app/static"), name="static")
+
+
+@app.get("/")
+def home():
+    return FileResponse(ROOT / "ocr_app/static/index.html")
