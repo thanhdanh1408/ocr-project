@@ -1,6 +1,6 @@
 # OCR · Chuyển đổi tài liệu cục bộ
 
-Docker và hướng dẫn triển khai Render: [docs/DEPLOY.md](docs/DEPLOY.md). Bản hosted yêu cầu mật khẩu truy cập, một instance và các engine được đóng gói trong image.
+Docker và hướng dẫn triển khai Render: [docs/DEPLOY.md](docs/DEPLOY.md). Bản hosted mở công khai không cần đăng nhập; tác vụ riêng theo cookie trình duyệt, chạy một instance và các engine được đóng gói trong image.
 
 Ứng dụng Python chạy trên máy cá nhân theo `Ke hoach de tai OCR.txt`, lấy mô hình IR làm trung tâm. Giao diện tiếng Việt, không yêu cầu tài khoản, không gửi tài liệu đến dịch vụ OCR bên ngoài.
 

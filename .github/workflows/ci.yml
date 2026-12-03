@@ -26,15 +26,15 @@ jobs:
       - name: Verify engines, languages and conversion paths
         run: |
           docker run --rm --entrypoint python -v "$PWD/samples:/samples:ro" -v "$PWD/deploy:/checks:ro" ocr-project:test /checks/smoke_container.py
-      - name: Verify HTTP authentication and health
+      - name: Verify public access and health
         shell: bash
         run: |
-          docker run -d --name ocr-test -p 8000:8000 -e OCR_HTTP_PASSWORD=ci-test-only ocr-project:test
+          docker run -d --name ocr-test -p 8000:8000 ocr-project:test
           trap 'docker logs ocr-test; docker rm -f ocr-test' EXIT
           for attempt in $(seq 1 30); do
             curl --fail --silent http://localhost:8000/health && break
             sleep 2
           done
           curl --fail http://localhost:8000/health
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/api/jobs)" = "401"
-          curl --fail --user admin:ci-test-only http://localhost:8000/api/jobs
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/api/jobs)" = "200"
+          curl --fail http://localhost:8000/api/jobs

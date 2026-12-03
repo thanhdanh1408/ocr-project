@@ -66,5 +66,19 @@ async function loadJobs(){
   }catch(error){note(error.message);}
 }
 $('refresh').onclick=loadJobs;
-api('/api/config').then(c=>{$('limits').textContent=`Tối đa ${Math.round(c.max_bytes/1048576)} MB · ${c.max_pages} trang PDF · ${c.max_cells.toLocaleString('vi-VN')} ô Excel`;$('retention').textContent=c.retention_hours+' giờ';if(c.hosted){document.querySelector('.local').textContent='● Xử lý trên máy chủ';document.querySelector('.privacy strong').textContent='Tài liệu được tải lên máy chủ để chuyển đổi.';document.querySelector('.intro > p:last-child').textContent='Nhận dạng tiếng Việt từ ảnh và bản scan, chuyển Word, Excel và PDF trên máy chủ.';}}).catch(e=>note(e.message));
+api('/api/config').then(c=>{
+  $('limits').textContent=`Tối đa ${Math.round(c.max_bytes/1048576)} MB · ${c.max_pages} trang PDF · ${c.max_cells.toLocaleString('vi-VN')} ô Excel`;
+  $('retention').textContent=c.retention_hours+' giờ';
+  if(c.hosted){
+    document.querySelector('.local').textContent='● Xử lý trên máy chủ';
+    document.querySelector('.privacy strong').textContent='Tài liệu được tải lên máy chủ để chuyển đổi.';
+    document.querySelector('.intro > p:last-child').textContent='Nhận dạng tiếng Việt từ ảnh và bản scan, chuyển Word, Excel và PDF trên máy chủ.';
+    const storage=document.createElement('p');storage.textContent='Hãy tải kết quả về máy. Dữ liệu có thể mất sớm khi máy chủ ngủ, khởi động lại hoặc cập nhật.';
+    document.querySelector('.privacy').append(storage);
+  }
+  if(c.publicAccess){
+    const privacy=document.createElement('p');privacy.textContent='Không cần đăng nhập. Cookie ẩn danh giúp trình duyệt này chỉ xem được tác vụ của mình. Xóa cookie hoặc đổi trình duyệt sẽ không thấy lại lịch sử cũ.';
+    document.querySelector('.privacy').append(privacy);
+  }
+}).catch(e=>note(e.message));
 loadJobs();setInterval(loadJobs,2500);

@@ -4,6 +4,7 @@ from ocr_app.app import app
 
 
 def test_hosted_access_is_authenticated_and_same_origin(tmp_path, monkeypatch):
+    monkeypatch.setenv('OCR_PUBLIC_ACCESS', 'false')
     monkeypatch.setenv('OCR_RUNTIME', str(tmp_path))
     monkeypatch.setenv('OCR_HTTP_PASSWORD', 'test-password-only')
     monkeypatch.setenv('OCR_HTTP_USER', 'admin')
@@ -22,6 +23,7 @@ def test_hosted_access_is_authenticated_and_same_origin(tmp_path, monkeypatch):
 
 
 def test_hosted_service_refuses_missing_password(tmp_path, monkeypatch):
+    monkeypatch.setenv('OCR_PUBLIC_ACCESS', 'false')
     monkeypatch.setenv('OCR_RUNTIME', str(tmp_path))
     monkeypatch.setenv('OCR_REQUIRE_AUTH', 'true')
     monkeypatch.delenv('OCR_HTTP_PASSWORD', raising=False)

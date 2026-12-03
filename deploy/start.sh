@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-if [ -z "${OCR_HTTP_PASSWORD:-}" ]; then
+if [ "${OCR_PUBLIC_ACCESS:-false}" != "true" ] && [ -z "${OCR_HTTP_PASSWORD:-}" ]; then
   echo "Set OCR_HTTP_PASSWORD in the hosting environment before starting." >&2
   exit 1
 fi

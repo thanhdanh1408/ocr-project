@@ -10,12 +10,10 @@ services:
     numInstances: 1
     autoDeployTrigger: "off"
     envVars:
-      - key: OCR_HTTP_USER
-        value: admin
-      - key: OCR_HTTP_PASSWORD
-        sync: false
-      - key: OCR_REQUIRE_AUTH
+      - key: OCR_PUBLIC_ACCESS
         value: "true"
+      - key: OCR_REQUIRE_AUTH
+        value: "false"
       - key: OCR_RUNTIME
         value: /data/runtime
       - key: OCR_RETENTION_HOURS

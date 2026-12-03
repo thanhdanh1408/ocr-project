@@ -68,7 +68,7 @@ class Jobs:
         # publishes terminal status only AFTER the process exits and logs are closed.
         if data["status"] not in ("queued", "running") and (directory / "result.json").is_file():
             data.update(json.loads((directory / "result.json").read_text(encoding="utf-8")))
-        return {k: v for k, v in data.items() if k not in ("source", "settings", "options", "versions", "source_sha256")}
+        return {k: v for k, v in data.items() if k not in ("source", "settings", "options", "versions", "source_sha256", "owner")}
 
     def start(self, task_id, options):
         with self.lock:
